@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Sidan får bara ladda egna filer och bara hämta från PubMed. Servern nås via iPhones egna anrop (server.js). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://eutils.ncbi.nlm.nih.gov; base-uri 'none'; form-action 'none'">
+<title>LipedeME – demo</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LipedeME demo">
+<link rel="icon" href="ikon.png"><link rel="apple-touch-icon" href="ikon.png">
+<style>
+  .demobar{display:flex;align-items:center;gap:10px;padding:6px 20px;background:var(--ink);color:#fff;font-size:13px;line-height:1.3}
+  .demobar span{flex:1}
+  .demobar button{background:none;border:1px solid rgba(255,255,255,.5);border-radius:999px;color:#fff;font:inherit;padding:7px 12px;white-space:nowrap}
+  .demobox{border:0;border-radius:16px;padding:20px;width:min(340px,calc(100vw - 40px));color:var(--ink);font:inherit}
+  .demobox::backdrop{background:rgba(46,36,30,.5)}
+  .demobox p{margin:0 0 16px;white-space:pre-line}
+  .demobox div{display:flex;gap:10px}
+  .demobox .btn{margin:0!important;flex:1}
+  .demobar+main{padding-top:14px}
+  @media print{.demobar,.demobox{display:none}}
+</style>
+<style>
+  :root{
+    --bg:#faf6f1; --card:#ffffff; --ink:#2e241e; --muted:#6e6961; --line:#e6ddd1;
+    --brand:#a5673a; --brand-2:#f2e5d8; --accent:#c58656; --accent-2:#f7efe6;
+    --warn:#9a3b2b; --warn-2:#fbe9e4; --ok:#4c7346; --ok-2:#e9f0e3;
+    --r:16px; --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(46,36,30,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Source Sans Pro","Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;line-height:1.45}
+  .phone{position:relative;height:100dvh;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+  header.top{padding:30px 20px 10px;display:flex;align-items:center;gap:10px;min-height:56px}
+  header.top h1{font-size:17px;margin:0;font-weight:650;flex:1}
+  .back{border:0;background:var(--card);width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+  .logo{font-weight:700;letter-spacing:.01em;font-size:17px;color:var(--brand)}
+  .logo .by{font-weight:500;font-size:14px;color:var(--muted)}
+  main{flex:1;overflow-y:auto;padding:4px 20px 110px}
+  nav.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+  nav.tabs button{flex:1;border:0;background:none;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+  nav.tabs button svg{width:22px;height:22px}
+  nav.tabs button.on{color:var(--brand);font-weight:600}
+  h2{font-size:26px;line-height:1.15;margin:6px 0 8px;letter-spacing:-.01em}
+  h3{font-size:17px;margin:0 0 6px}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .card.tap{cursor:pointer;display:flex;gap:14px;align-items:center}
+  .card.tap .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;font-size:22px}
+  .card.tap .tx{flex:1}
+  .card.tap .tx b{display:block;font-size:16px}
+  .card.tap .tx span{font-size:13px;color:var(--muted)}
+  .chev{color:#b5ada2;font-size:20px}
+  .hero{background:var(--brand);color:#fff;border-radius:22px;padding:22px;margin:4px 0 16px}
+  .hero h2{color:#fff}
+  .hero p{color:#f6e9dc}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px 18px;font-size:16px;font-weight:600;cursor:pointer;background:var(--brand);color:#fff;text-align:center}
+  a.btn{text-decoration:none;box-sizing:border-box}
+  .btn.light{background:#fff;color:var(--brand)}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+  .btn.accent{background:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn + .btn{margin-top:10px}
+  .note{background:var(--accent-2);border-radius:12px;padding:12px 14px;font-size:13px;color:#6e4a2e;margin:12px 0}
+  .warnbox{background:var(--warn-2);border-radius:12px;padding:14px;color:var(--warn);margin:12px 0;font-size:14px}
+  .progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:4px 0 18px}
+  .progress i{display:block;height:100%;background:var(--brand);border-radius:6px;transition:width .25s}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1.5px solid transparent;border-radius:14px;padding:15px 16px;margin-bottom:10px;font-size:15px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+  .opt .dot{width:20px;height:20px;border-radius:50%;border:2px solid #c9c1b6;flex:none}
+  .opt.sel{border-color:var(--brand);background:var(--brand-2)}
+  .opt.sel .dot{border-color:var(--brand);background:radial-gradient(var(--brand) 45%,transparent 50%)}
+  .opt.check .dot{border-radius:6px}
+  .opt.check.sel .dot{background:var(--brand);box-shadow:inset 0 0 0 3px var(--brand-2)}
+  .qhelp{font-size:14px;color:var(--muted);margin:-2px 0 16px}
+  .qnum{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+  .meter{display:flex;gap:4px;margin:12px 0 6px}
+  .meter i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+  .meter i.f{background:var(--accent)}
+  ul.list{padding-left:0;list-style:none;margin:8px 0}
+  ul.list li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid var(--line);font-size:14.5px}
+  ul.list li:last-child{border-bottom:0}
+  ul.list li::before{content:"";position:absolute;left:4px;top:13px;width:12px;height:12px;border-radius:50%;background:var(--brand-2);box-shadow:inset 0 0 0 3px var(--brand)}
+  ul.list.neg li::before{background:var(--accent-2);box-shadow:inset 0 0 0 3px var(--accent)}
+  .acc{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+  .acc summary{list-style:none;padding:16px 18px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:15.5px}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc summary::after{content:"+";font-size:20px;color:var(--muted);font-weight:400}
+  .acc[open] summary::after{content:"–"}
+  .acc .body{padding:0 18px 16px;font-size:14.5px}
+  .acc .body p{margin-bottom:10px}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+  table.cmp th,table.cmp td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.cmp th{font-size:11.5px;color:var(--muted);font-weight:600}
+  .seg{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}
+  .seg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+  .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .art{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .art b{display:block;font-size:14.5px;line-height:1.35;margin-bottom:6px}
+  .art span{font-size:12.5px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;background:var(--brand-2);color:var(--brand);padding:2px 8px;border-radius:999px;margin-right:6px}
+  label.f{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+  input.f,textarea.f{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;background:#fff;font-family:inherit;color:var(--ink)}
+  input.f[type=date],input.f[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:50px}   /* annars går de utanför skärmen på iPhone */
+  input.f:focus,textarea.f:focus{outline:none;border-color:var(--brand)}
+  .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0;cursor:pointer}
+  .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+  .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .row:last-child{border-bottom:0}
+  .row span{color:var(--muted)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--ok-2);color:var(--ok)}
+  .empty{text-align:center;padding:40px 10px;color:var(--muted)}
+  .avatar{width:96px;height:96px;border-radius:50%;background:var(--brand);display:grid;place-items:center;font-size:34px;font-weight:600;margin:0 auto 14px}
+  .proto{position:absolute;top:0;left:0;right:0;background:var(--accent);color:#fff;font-size:11px;text-align:center;padding:3px;letter-spacing:.04em;z-index:30}
+  .spacer{height:8px}
+  /* Dagbok */
+  .rng{margin:4px 0 14px}
+  .rng .lab{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}
+  .rng .lab b{color:var(--brand);font-size:16px;min-width:28px;text-align:right}
+  .rng input{width:100%;accent-color:var(--brand)}
+  .rng .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+  .tog{display:flex;gap:8px;margin:4px 0 14px}
+  .tog button{flex:1;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:11px 0;font-size:14.5px;cursor:pointer;color:var(--ink)}
+  .tog button.on{border-color:var(--brand);background:var(--brand-2);font-weight:600}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .stat{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+  .stat small{display:block;font-size:11.5px;color:var(--muted)}
+  .stat b{font-size:22px}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .entry{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer}
+  .entry .dt{width:44px;text-align:center;flex:none}
+  .entry .dt b{display:block;font-size:18px;line-height:1}
+  .entry .dt small{font-size:11px;color:var(--muted);text-transform:uppercase}
+  .entry .vals{flex:1;font-size:13px;color:var(--muted)}
+  .entry .vals b{color:var(--ink)}
+  #report{display:none}
+  @media print{
+    @page{size:A4;margin:16mm}
+    html,body{height:auto!important;overflow:visible!important}
+    body{background:#fff;display:block;padding:0}
+    .phone{display:none!important}
+    #report{display:block;font-size:11pt;color:#000}
+    #report h1{font-size:18pt;margin:0 0 2pt;color:#a5673a}
+    #report h2{font-size:12.5pt;margin:16pt 0 6pt;border-bottom:1px solid #ccc;padding-bottom:3pt}
+    #report table{width:100%;border-collapse:collapse;font-size:9.5pt}
+    #report th,#report td{border-bottom:1px solid #ddd;padding:4pt 5pt;text-align:left;vertical-align:top}
+    #report th{background:#f2f2f2}
+    #report .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt}
+    #report .kv div{border:1px solid #ddd;border-radius:6pt;padding:6pt}
+    #report .kv small{display:block;font-size:8.5pt;color:#555}
+    #report .kv b{font-size:14pt}
+    #report .foot{margin-top:18pt;font-size:8.5pt;color:#555}
+    #report svg{width:100%;height:auto}
+    #report h2{break-after:avoid}
+    #report tr,#report .kv div{break-inside:avoid}
+  }
+  .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s 0.8s linear infinite;margin:20px auto}
+  @keyframes s{to{transform:rotate(360deg)}}
+  /* Uppdatering enligt kravspecifikation */
+  .hdr-btn{border:0;background:var(--card);width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+  .path{display:flex;flex-direction:column;gap:0}
+  .path .st{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .path .st:last-child{border-bottom:0}
+  .path .nr{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--brand-2);color:var(--brand);flex:none}
+  .path .st.done .nr{background:var(--brand);color:#fff}
+  .path[style*="color:#fff"] .st.done .nr{background:rgba(255,255,255,.24)}
+  .path .st b{display:block;font-size:15px}
+  .path .st span{font-size:12.5px;color:var(--muted)}
+  .acc .body ul{list-style:none;padding:0;margin:8px 0}
+  .acc .body li{padding:7px 0 7px 26px;position:relative;border-bottom:1px solid var(--line)}
+  .acc .body li:last-child{border-bottom:0}
+  .acc .body li::before{content:"";position:absolute;left:4px;top:12px;width:11px;height:11px;border-radius:50%;background:var(--brand-2);box-shadow:inset 0 0 0 3px var(--brand)}
+  .acc .body table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+  .acc .body th,.acc .body td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+  .acc .body th{font-size:11.5px;color:var(--muted)}
+  .sumq{font-size:13px;color:var(--muted);margin-top:8px}
+  .suma{font-size:14.5px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .mrow{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer;width:100%;border:0;text-align:left;color:var(--ink);font-size:14px}
+  .thumb{width:52px;height:66px;border-radius:10px;background:var(--brand-2);flex:none;overflow:hidden;display:grid;place-items:center;position:relative}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+  .thumb svg{height:58px;fill:none;stroke:var(--brand);stroke-width:5;opacity:.6}
+  .thumb .play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+  .mrow .tx{flex:1}
+  .mrow .tx b{display:block;font-size:15px}
+  .mrow .tx span{font-size:12.5px;color:var(--muted)}
+  .stt{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .stt.ok{background:var(--ok-2);color:var(--ok)} .stt.no{background:var(--accent-2);color:#8a5530} .stt.optional{background:#eef0f0;color:var(--muted)}
+  /* Kamera */
+  .cam{position:absolute;inset:0;background:#000;z-index:25;display:flex;flex-direction:column;color:#fff}
+  .cam .view{flex:1;position:relative;overflow:hidden;background:#1b1b1b}
+  .cam .view video,.cam .view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cam .view video.mirror{transform:scaleX(-1)}
+  .cam .sil{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:82%;fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.85);stroke-width:2;stroke-dasharray:7 5;pointer-events:none}
+  .cam .ctop{position:absolute;top:0;left:0;right:0;padding:30px 16px 12px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:2}
+  .cam .ctop button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer}
+  .cam .ctop b{flex:1;font-size:15px}
+  .cam .sheet{background:#151515;padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+  .cam .sheet p{font-size:13.5px;color:#d5d5d5;margin:0 0 12px}
+  .cam .ctl{display:flex;align-items:center;justify-content:space-between}
+  .cam .ctl .side{width:72px;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:9px 0;font-size:12px;cursor:pointer}
+  .cam .ctl .side.on{background:#fff;color:#111}
+  .shutter{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:transparent;cursor:pointer;display:grid;place-items:center}
+  .shutter i{width:56px;height:56px;border-radius:50%;background:#fff;display:block;transition:all .2s}
+  .shutter.vid i{background:#e5483d}
+  .shutter.rec i{width:26px;height:26px;border-radius:6px}
+  .cam .badge2{position:absolute;top:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 14px;border-radius:999px;font-size:15px;font-weight:600;z-index:2}
+  .cam .count{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;font-weight:700;text-shadow:0 2px 20px rgba(0,0,0,.6);z-index:2}
+  .cam .fallback{position:absolute;left:20px;right:20px;bottom:20px;background:rgba(0,0,0,.72);border-radius:14px;padding:14px;font-size:13.5px;z-index:2}
+  .cam .fallback .btn{padding:11px;font-size:14px;margin-top:8px}
+  .cam .review{display:flex;gap:10px}
+  .cam .review .btn{margin:0}
+  /* Reglage */
+  .sw{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .sw:last-child{border-bottom:0}
+  .sw .tx{flex:1} .sw .tx small{display:block;color:var(--muted);font-size:12.5px}
+  .tgl{appearance:none;width:46px;height:28px;border-radius:999px;background:#d6cfc4;position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+  .tgl::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .tgl:checked{background:var(--brand)} .tgl:checked::after{left:21px}
+  .linkrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px;background:none;border-left:0;border-right:0;border-top:0;width:100%;color:var(--ink);text-align:left}
+  .linkrow:last-child{border-bottom:0}
+  .linkrow.danger{color:var(--warn)}
+  .bankid{background:#183e4f}
+  .onb{display:flex;flex-direction:column;min-height:100%;padding-top:10px}
+  .policy h4{margin:14px 0 4px;font-size:14.5px}
+  .policy p,.policy li{font-size:13.5px}
+  .policy ul{padding-left:18px;margin:4px 0}
+  details.meas summary{cursor:pointer;font-weight:600;list-style:none}
+  details.meas summary::-webkit-details-marker{display:none}
+  /* Hälsodeklaration */
+  .hq{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .hq .ht{font-weight:600;font-size:15.5px;line-height:1.35}
+  .hq .hh{font-size:13px;color:var(--muted);margin:4px 0 0}
+  .hq .opt-lbl{font-weight:400;color:var(--muted);font-size:13px}
+  .hq.miss{box-shadow:0 0 0 2px var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:14px;color:var(--ink);cursor:pointer;text-align:left;line-height:1.3}
+  .chips button.sel{border-color:var(--brand);background:var(--brand-2);color:var(--brand);font-weight:600}
+  .chips.scale{display:grid;grid-template-columns:repeat(5,1fr)} .chips.scale button{text-align:center;padding:10px 0}
+  .ends2{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  .chips.multi button.sel::before{content:"✓ "}
+  .hq .det{margin-top:10px}
+  .hq .det label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  .hq textarea.f,.hq input.f{margin:0}
+  .secnav{display:flex;gap:4px;margin:0 0 10px}
+  .secnav i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+  .secnav i.on{background:var(--brand)} .secnav i.cur{background:var(--accent)}
+  .sumrow{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .sumrow:last-child{border-bottom:0}
+  .sumrow .sumq{margin:0} .sumrow .suma{margin:2px 0 0}
+  /* Estetikums profil: serif i rubriker som på estetikum.se */
+  h2,.hero h2,.onb h2{font-family:Newsreader,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:0}
+  .btn:hover{filter:brightness(.95)}
+  /* iPhone: innehållet börjar under kameran och klockan */
+  .proto{padding-top:calc(4px + env(safe-area-inset-top))!important}
+  header.top{padding-top:calc(30px + env(safe-area-inset-top))}
+  main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .kb nav.tabs{display:none}
+  #saved.bad{color:#a33a2a;font-weight:600}
+  .kb .phone{height:calc(100dvh - var(--kb))}
+  .kb main{padding-bottom:24px}
+  .cam{padding-top:calc(20px + env(safe-area-inset-top))}
+  html,body{overflow:hidden;overscroll-behavior:none}
+  button,a{-webkit-tap-highlight-color:transparent}
+  /* iOS zoomar in när ett fält har mindre text än 16 px */
+  input,textarea,select{font-size:16px!important}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+  
+  <header class="top" id="hdr"></header>
+  <div class="demobar"><span>Demo med påhittade uppgifter. Det du fyller i stannar i din telefon.</span><button onclick="demo.restart()">Börja om</button></div>
+  <main id="main"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<div id="report"></div>
+
+<script>
+const DEMO_FORM={"red_flags":["Plötslig svullnad i ett ben","Ett ben som är rött, varmt och ömt","Andfåddhet eller bröstsmärta","Feber tillsammans med rodnad hud"],"sections":[{"id":"you","title":"Om dig","questions":[{"id":"sex","type":"single","text":"Vilket kön har du?","opts":["Kvinna","Man","Annat / vill inte ange"]},{"id":"hw","type":"numbers","text":"Hur lång är du och vad väger du idag?","fields":[["height","Längd","cm"],["weight","Vikt","kg"]]}]},{"id":"lip","title":"Dina lipödembesvär","intro":"Berätta om besvären som gör att du söker hos oss.","questions":[{"id":"ldx","type":"single","text":"Har du fått diagnosen lipödem?","opts":["Ja, av en läkare","Nej, men en läkare har misstänkt det","Nej, men någon annan i vården har misstänkt det (t.ex. sjuksköterska eller sjukgymnast)","Nej, det är min egen misstanke"],"detail":{"on":[0,1,2],"label":"Var och när? (klinik, vem i vården, år)"}},{"id":"lage","type":"numbers","text":"Hur gammal var du när besvären började?","fields":[["age","Ålder","år"]]},{"id":"ltrig","type":"multi","text":"Började besvären i samband med något av detta?","opts":["Puberteten","Graviditet","P-piller eller annan hormonbehandling","Klimakteriet","Viktuppgång","Operation eller skada","Annat","Inget särskilt / vet inte"],"none":true,"detail":{"on":[6],"label":"Vad?"}},{"id":"lparts","type":"multi","text":"Vilka kroppsdelar är drabbade?","opts":["Höfter och stuss","Lårens utsida","Lårens insida","Knän","Underben och vader","Fotleder","Överarmar","Underarmar","Mage","Övre rygg"]},{"id":"lhow","type":"multi","text":"Hur yttrar sig besvären?","opts":["Smärta","Ömhet vid tryck","Tyngdkänsla","Svullnad som ökar under dagen","Lätt att få blåmärken","Knölig hud eller knölar under huden","Kalla ben","Skav mellan låren","Svårt att röra mig","Påverkar hur jag mår psykiskt"]},{"id":"painwhere","type":"multi","none":true,"text":"Var har du ont eller ömmar det när du trycker?","opts":["Lår","Höfter/stuss","Knän","Underben","Överarmar","Jag har inte ont"]},{"id":"painfreq","type":"single","text":"Hur ofta har du ont?","when":{"id":"painwhere","on":[0,1,2,3,4]},"opts":["Dagligen","Varje vecka","Ibland","Sällan eller aldrig"]},{"id":"painlvl","type":"scale","text":"Hur ont har du en vanlig dag?","when":{"id":"painwhere","on":[0,1,2,3,4]},"lo":"Inte alls","hi":"Värsta tänkbara"},{"id":"lprog","type":"single","text":"Hur har besvären förändrats de senaste åren?","opts":["Blivit värre","Ungefär oförändrade","Blivit bättre"]},{"id":"ldesc","type":"text","opt":true,"text":"Beskriv gärna besvären med egna ord"}]},{"id":"shape","title":"Kroppsform och förlopp","questions":[{"id":"dispro","type":"single","text":"Är din nedre kroppshalva (höfter, lår, vader) tydligt större än överkroppen?","help":"T.ex. att du behöver olika storlek på byxor och tröjor.","opts":["Ja, tydligt","Något","Nej"]},{"id":"sym","type":"single","text":"Ser förändringarna likadana ut på båda sidor?","opts":["Ja, båda sidor ser lika ut","Ungefär lika","Nej, ena sidan är klart större"]},{"id":"feet","type":"single","text":"Ser fötterna och händerna smala ut jämfört med benen och armarna?","opts":["Ja","Osäker","Nej, även fötterna/händerna är svullna"]},{"id":"diet","type":"single","text":"Har du märkt att kost och träning minskar överkroppen men inte benen eller armarna?","opts":["Ja","Delvis","Nej","Har inte provat"]},{"id":"family","type":"single","text":"Har någon i din familj (t.ex. mamma, mormor, syster) liknande kroppsform eller besvär?","opts":["Ja","Nej","Vet inte"]}]},{"id":"treat","title":"Tidigare behandling","intro":"Det du har gjort tidigare mot besvären.","questions":[{"id":"treat","type":"multi","none":true,"text":"Vad har du provat mot besvären?","opts":["Kompression","Manuellt lymfdränage","Kostförändring","Regelbunden träning","Annat","Inget av detta"],"detail":{"on":[0,1,2,3,4],"label":"Beskriv kort: vad, när och om det hjälpte"}},{"id":"compclass","type":"single","text":"Använder du kompressionsplagg idag?","opts":["Nej","Ja, kompressionsklass 1","Ja, kompressionsklass 2","Ja, kompressionsklass 3","Ja, men vet inte vilken klass"]},{"id":"lipo","type":"single","text":"Har du gjort fettsugning eller annan kroppsformande behandling?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Var, när och vilka områden?"}}]},{"id":"dis","title":"Sjukdomar","intro":"Tidigare och nuvarande sjukdomar.","questions":[{"id":"dis","type":"multi","text":"Har du, eller har du haft, något av följande?","none":true,"important":[0,2,3,4,15],"opts":["Hjärt- och kärlsjukdom","Högt blodtryck","Blodpropp (i ben eller lunga)","Blödningsrubbning eller lätt att blöda","Diabetes","Sköldkörtelsjukdom","Astma, KOL eller annan lungsjukdom","Njur- eller leversjukdom","Lymfödem","Åderbråck","Reumatisk eller annan autoimmun sjukdom","Epilepsi","Cancer","Depression, ångest eller annan psykisk ohälsa","Ätstörning (nu eller tidigare)","Dålig sårläkning eller ärrbildning (keloid)","Ingen av dessa"],"detail":{"on":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"label":"Beskriv kort: vad, när och hur det behandlas"}},{"id":"disoth","type":"single","text":"Har du någon annan sjukdom eller diagnos?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Vilken?"}},{"id":"famclot","type":"single","text":"Har en förälder eller ett syskon haft blodpropp eller blödningsrubbning?","opts":["Nej","Ja","Vet inte"],"important":[1],"detail":{"on":[1],"label":"Vem och vad?"}}]},{"id":"med","title":"Läkemedel och överkänslighet","intro":"Räkna med p-piller, hormoner, naturläkemedel och kosttillskott.","questions":[{"id":"meds","type":"single","text":"Tar du några läkemedel regelbundet eller vid behov?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Läkemedel, styrka och hur ofta"}},{"id":"anticoag","type":"single","text":"Tar du blodförtunnande läkemedel?","help":"T.ex. Trombyl, Eliquis, Xarelto, Waran eller Plavix. Även omega-3 i hög dos.","opts":["Nej","Ja","Vet inte"],"important":[1,2],"detail":{"on":[1],"label":"Vilket?"}},{"id":"glp1","type":"single","text":"Använder du, eller har du nyligen använt, läkemedel för viktnedgång?","help":"T.ex. Ozempic, Wegovy, Mounjaro eller Saxenda.","opts":["Nej","Ja, just nu","Ja, slutade inom 3 månader"],"important":[1,2],"detail":{"on":[1,2],"label":"Vilket och sedan när?"}},{"id":"allergy","type":"single","text":"Är du överkänslig eller allergisk mot något läkemedel?","opts":["Nej","Ja"],"important":[1],"detail":{"on":[1],"label":"Vilket läkemedel och hur reagerade du?"}},{"id":"allergy2","type":"single","text":"Har du reagerat på lokalbedövning, latex, plåster eller desinfektionsmedel?","opts":["Nej","Ja"],"important":[1],"detail":{"on":[1],"label":"Vad och hur?"}},{"id":"allergyoth","type":"text","opt":true,"text":"Andra allergier (t.ex. mat eller pollen)"}]},{"id":"op","title":"Operationer och bedövning","questions":[{"id":"ops","type":"single","text":"Har du opererats tidigare?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Vilka operationer och vilket år?"}},{"id":"anest","type":"multi","text":"Vilken typ av bedövning har du fått?","when":{"id":"ops","on":[1]},"opts":["Lokalbedövning","Ryggbedövning (spinal eller epidural)","Narkos (generell anestesi)","Lugnande/sederande","Vet inte"]},{"id":"anestprob","type":"single","text":"Har du, eller någon i din familj, haft problem vid narkos eller bedövning?","help":"T.ex. kraftigt illamående, allergisk reaktion eller svårt att vakna.","opts":["Nej","Ja","Vet inte"],"important":[1,2],"detail":{"on":[1],"label":"Vad hände?"}},{"id":"bleed","type":"single","text":"Har du blött mer än väntat vid operation, tandingrepp eller förlossning?","opts":["Nej","Ja","Vet inte"],"important":[1,2],"detail":{"on":[1],"label":"Beskriv"}}]},{"id":"inf","title":"Blodsmitta","intro":"Uppgiften omfattas av sekretess. Vi frågar alla patienter för att kunna skydda både dig och personalen.","questions":[{"id":"bbi","type":"single","text":"Bär du på någon blodsmitta, t.ex. hepatit B, hepatit C eller hiv?","opts":["Nej","Ja","Vet inte"],"important":[1,2],"detail":{"on":[1],"label":"Vilken, och får du behandling?"}}]},{"id":"wt","title":"Vikt, graviditet och barn","questions":[{"id":"maxw","type":"numbers","text":"Vad är det mesta du har vägt?","help":"Fyll även i den högsta vikten under en graviditet om du har varit gravid.","fields":[["max","Högsta vikt","kg"],["preg","Under graviditet","kg"]]},{"id":"wtrend","type":"single","text":"Hur har din vikt förändrats det senaste året?","opts":["Den är ungefär stabil","Ökat mer än 5 kg","Minskat mer än 5 kg"]},{"id":"bariatric","type":"single","text":"Har du gjort en viktminskningsoperation (t.ex. gastric bypass eller sleeve)?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Vilken och vilket år?"}},{"id":"births","type":"numbers","text":"Hur många barn har du fött, och hur föddes de?","fields":[["vag","Vaginalt","st"],["cs","Kejsarsnitt","st"]],"help":"Fyll i antal barn för varje sätt. Skriv 0 om du inte har fött barn."},{"id":"preg","type":"single","text":"Är du gravid, ammar du eller planerar du att bli gravid inom ett år?","opts":["Nej","Gravid","Ammar","Planerar graviditet inom ett år","Inte aktuellt"],"important":[1,2,3]}]},{"id":"life","title":"Levnadsvanor","questions":[{"id":"smoke","type":"single","text":"Röker du?","opts":["Nej, aldrig","Har slutat","Ja, ibland","Ja, dagligen"],"important":[2,3],"detail":{"on":[1,2,3],"label":"Hur mycket, eller när slutade du?"}},{"id":"snus","type":"single","text":"Snusar du eller använder andra nikotinprodukter?","help":"T.ex. nikotinpåsar eller e-cigarett.","opts":["Nej, aldrig","Har slutat","Ja, ibland","Ja, dagligen"],"important":[2,3]},{"id":"alc","type":"single","text":"Hur ofta dricker du alkohol?","opts":["Aldrig","Någon gång i månaden","1–2 gånger i veckan","3 gånger i veckan eller oftare"]},{"id":"work","type":"single","text":"Vad gör du på dagarna?","opts":["Studerar","Kontorsarbete eller annat stillasittande arbete","Stående arbete (t.ex. vård, butik, frisör)","Fysiskt tungt arbete","Föräldraledig","Sjukskriven","Arbetssökande","Pensionär","Annat"],"detail":{"on":[0,1,2,3,5,8],"label":"Yrke eller utbildning (och ev. orsak till sjukskrivning)"}},{"id":"train","type":"single","text":"Hur ofta tränar du per vecka?","help":"Räkna med promenader på minst 30 minuter.","opts":["Sällan eller aldrig","1 gång","2–3 gånger","4 gånger eller mer"]},{"id":"traintype","type":"multi","text":"Hur tränar du?","when":{"id":"train","on":[1,2,3]},"opts":["Promenader","Styrketräning","Löpning","Cykling","Simning eller vattengympa","Yoga eller pilates","Gruppträning","Annat"]},{"id":"mobility","type":"single","text":"Begränsar besvären hur mycket du kan röra dig?","opts":["Nej","Lite","Mycket"]}]},{"id":"inv","title":"Pågående utredningar","questions":[{"id":"invest","type":"single","text":"Utreds du för något just nu, eller väntar du på provsvar eller remiss?","opts":["Nej","Ja"],"important":[1],"detail":{"on":[1],"label":"Vad utreds, och var?"}},{"id":"otherdoc","type":"single","text":"Går du regelbundet på kontroller hos någon annan läkare?","opts":["Nej","Ja"],"detail":{"on":[1],"label":"Varför och var?"}}]},{"id":"end","title":"Till sist","questions":[{"id":"goal","type":"text","text":"Vad hoppas du få hjälp med?","help":"T.ex. mindre smärta, lättare att röra dig, eller information om behandling."},{"id":"other","type":"text","opt":true,"text":"Finns det något annat läkaren bör känna till?"}]}]}, DEMO_CONSENT="Jag samtycker till att mina dagboksloggar sparas hos Estetikum och kan läsas av den personal som deltar i min vård. Det är frivilligt, och jag kan återkalla samtycket när som helst under Inställningar.";
+/* Demoversionens låtsasserver och låtsastelefon. Läses in före appens egen kod av demo/bygg.js och finns aldrig i den riktiga appen.
+   Inget skickas någonstans: svaren sparas i webbläsaren på den egna telefonen, bilder och video bara i minnet.
+   DEMO_FORM (frågorna) och DEMO_CONSENT (samtyckestexten) läggs in av demo/bygg.js, från den riktiga servern. */
+const demo = (() => {
+  const KEY="lipdemo", DAY=864e5;
+  // Webbläsaren kan vägra att spara. Då fungerar demon ändå, tills sidan stängs.
+  try{ localStorage.setItem(KEY+"_prov","1"); localStorage.removeItem(KEY+"_prov"); }
+  catch(e){
+    const memory=()=>{ const o={}; for(const [k,f] of Object.entries({getItem:k=>o[k]??null, setItem:(k,v)=>{ o[k]=String(v); }, removeItem:k=>{ delete o[k]; }}))
+      Object.defineProperty(o,k,{value:f}); return o; };
+    for(const name of ["localStorage","sessionStorage"]) Object.defineProperty(window,name,{value:memory()});
+  }
+  const id=()=>{ const b=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join(""); return b.replace(/(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-"); };
+  const localDate=t=>new Date(t).toLocaleDateString("sv-SE");
+
+  /* ---------------- Påhittade patienter ---------------- */
+  const ANSWERS={sex:0, hw:{height:168,weight:74}, ldx:1, ldx_d:"Vårdcentral, husläkare, 2025", lage:{age:16}, ltrig:[0,1], lparts:[0,1,2,3,4], lhow:[0,1,2,3,4],
+    painwhere:[0,3], painfreq:1, painlvl:5, lprog:0, ldesc:"Benen känns tunga på kvällen, mest när jag har stått mycket.",
+    dispro:0, sym:0, feet:0, diet:0, family:0, treat:[0,3], treat_d:"Kompression sedan i våras, det lindrar lite", compclass:2, lipo:0,
+    dis:[9], dis_d:"Åderbråck, inte behandlat", disoth:0, famclot:0, meds:1, meds_d:"Levaxin 50 mikrogram", anticoag:0, glp1:0, allergy:1, allergy_d:"Penicillin, utslag", allergy2:0,
+    ops:1, ops_d:"Blindtarmen, 2009", anest:[2], anestprob:0, bleed:0, bbi:0, maxw:{max:82}, wtrend:0, bariatric:0, births:{vag:1,cs:1}, preg:0,
+    smoke:0, snus:0, alc:1, work:2, work_d:"Undersköterska", train:2, traintype:[0,4], mobility:1, invest:0, otherdoc:0, goal:"Mindre smärta och att kunna gå längre."};
+  const questions=form=>form.sections.flatMap(s=>s.questions);
+  const matches=(v,on)=>Array.isArray(v)?v.some(i=>on.includes(i)):on.includes(v);
+  const isAnswered=v=>v!=null && (typeof v==="string"?v.trim()!=="":Array.isArray(v)?v.length>0:typeof v==="object"?Object.values(v).some(x=>x!=null):true);
+  // Samma regler som finish() i core/health_form.py: dolda svar följer inte med, och obligatoriska frågor måste ha svar.
+  function finish(form,answers){
+    const kept={}, missing=[];
+    for(const q of questions(form)){
+      if(q.when && !matches(kept[q.when.id],q.when.on)) continue;
+      const v=answers[q.id];
+      if(!isAnswered(v)){ if(!q.opt) missing.push(q.id); continue; }
+      kept[q.id]=v;
+      const d=answers[q.id+"_d"];
+      if(q.detail && matches(v,q.detail.on) && isAnswered(d)) kept[q.id+"_d"]=d;
+    }
+    return {kept,missing};
+  }
+  function wrongAnswers(form,answers){
+    return questions(form).filter(q=>q.type==="numbers" && Object.values(answers[q.id]||{}).some(v=>v!=null && !(typeof v==="number" && v>=0 && v<=1000))).map(q=>q.id)
+      .concat(Object.keys(answers).filter(k=>typeof answers[k]==="string" && answers[k].length>4000));
+  }
+  function sampleDiary(){
+    const days={}, now=Date.now();
+    for(let i=29;i>=1;i--){
+      if(i%7===5) continue;   // någon dag i veckan är inte loggad
+      const wave=Math.sin(i*1.3), level=4+i/12, comp=i%3!==0, val=x=>Math.max(1,Math.min(10,Math.round(x)));
+      const date=localDate(now-i*DAY);
+      days[date]={date, pain:val(level+wave), tenderness:val(level+wave*1.4), heaviness:val(level+1+wave), swelling:val(level+(comp?-1:1)), bruises:i%6===0?1:0,
+        compression:comp, lymph_drainage:i%9===0, movement_minutes:20+(i*7)%35, note:i===2?"Stod mycket på jobbet, tungt på kvällen.":"",
+        measurements:i===29?{weight:74.6,ankle:24,calf:41,thigh:64}:i===1?{weight:74.1,ankle:23.5,calf:40.2,thigh:63.1}:{}};
+    }
+    return days;
+  }
+  function fresh(){
+    const person=(key,name)=>({id:key, patient:key+"-patient", name, declarations:[], consent:null, diary:{}, visits:{}});
+    const anna=person("anna","Anna Testsson"), at=new Date(Date.now()+6*DAY); at.setHours(10,0,0,0);
+    anna.consent=new Date(Date.now()-30*DAY).toISOString(); anna.diary=sampleDiary();
+    anna.declarations=[{id:id(), status:"submitted", revision:1, questions:DEMO_FORM, answers:finish(DEMO_FORM,ANSWERS).kept, red_flags:[], submitted_at:new Date(Date.now()-3*DAY).toISOString()}];
+    const visit=id(); anna.visits[visit]={id:visit, starts_at:at.toISOString(), mode:"clinic", note:"Jag undrar mest över hur lång återhämtningen är."};
+    return {patients:[anna, person("maria","Maria Testsson")]};
+  }
+  let state=null;
+  try{ state=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if(!state?.patients) state=fresh();
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} };
+
+  /* ---------------- Servern ---------------- */
+  const sessions={}, media={}, files={};   // försvinner när sidan stängs
+  function answer(method,path,o){
+    const me=sessions[o.headers.Authorization?.replace("Bearer ","")], body=o.data && o.dataType!=="file" ? JSON.parse(o.data) : null;
+    const login=p=>{ const t=id(); sessions[t]=p; return [200,{token:t}]; };
+    if(path==="/dev/app/users/") return [200,{users:[...state.patients.filter(p=>!p.closed).map(p=>({id:p.id, name:p.name+(p.id==="anna"?" – har redan använt appen":" – ny patient")})), {id:"ung", name:"Ung Testsson, 17 år"}]}];
+    let m=path.match(/^\/dev\/app\/login\/(.+)\/$/);
+    if(m){ const p=state.patients.find(p=>p.id===m[1] && !p.closed); return p ? login(p) : [403,{code:"under_18"}]; }
+    if(path==="/api/v1/app-unlock/start/") return [200,{challenge:"demo"}];
+    if(path==="/api/v1/app-unlock/"){ const p=state.patients.find(p=>p.device && p.device===body.device); return p ? login(p) : [401,{}]; }
+    if(!me) return [401,{}];
+    if(path==="/api/v1/me/") return [200,{id:me.id, name:me.name, patient_id:me.patient}];
+    if(path==="/api/v1/logout/") return [204];
+    if(path==="/api/v1/app-device/"){ state.patients.forEach(p=>delete p.device); if(method!=="POST") return [204]; me.device=id(); return [201,{device:me.device}]; }
+    if(path.startsWith("/api/v1/media-files/")){ const data=files[path.split("/")[4]]; return data ? [200,data] : [404,{}]; }
+    m=path.match(/^\/api\/v1\/patients\/([^/]+)\/(declarations|diary|media|visits|closure)\/(.*?)\/?$/);
+    return m && m[1]===me.patient ? parts[m[2]](me,method,m[3],body,o) : [404,{}];
+  }
+  const parts={
+    declarations(me,method,rest,body){
+      const list=me.declarations, [key,submit]=rest.split("/");
+      if(!key && method==="GET") return [200,list.map(({id,status,submitted_at})=>({id,status,submitted_at}))];
+      if(!key){
+        let d=list.find(d=>d.status==="draft");
+        if(!d) list.push(d={id:id(), status:"draft", revision:1, questions:DEMO_FORM, answers:structuredClone(list.at(-1)?.answers||{}), red_flags:null, submitted_at:null});
+        return [200,d];
+      }
+      const d=list.find(d=>d.id===key);
+      if(!d) return [404,{}];
+      if(method==="GET") return [200,d];
+      if(d.status!=="draft" || d.revision!==body.revision) return [409,{}];
+      if(submit){
+        const {kept,missing}=finish(d.questions,d.answers);
+        if(!d.red_flags) missing.push("red_flags");
+        if(missing.length) return [400,{missing}];
+        Object.assign(d,{status:"submitted", answers:kept, submitted_at:new Date().toISOString()});
+        return [200,d];
+      }
+      const invalid=wrongAnswers(d.questions,body.answers);
+      if(invalid.length) return [400,{invalid}];
+      Object.assign(d,{answers:body.answers, red_flags:body.red_flags, revision:d.revision+1});
+      return [200,{id:d.id, status:d.status, revision:d.revision}];
+    },
+    diary(me,method,date,body){
+      if(!date) return [200,{consent_given_at:me.consent, consent_text:DEMO_CONSENT, entries:Object.values(me.diary)}];
+      if(date==="consent"){
+        if(method==="DELETE"){ me.consent=null; if(body.delete_entries) me.diary={}; return [204]; }
+        me.consent=new Date().toISOString(); return [201,{consent_given_at:me.consent}];
+      }
+      if(method==="DELETE"){ delete me.diary[date]; return [204]; }
+      return me.consent ? [200,me.diary[date]={date,...body}] : [403,{}];
+    },
+    media(me,method,step,body,o){
+      const mine=media[me.id] ||= {};
+      if(!step) return [200,{items:Object.values(mine), treatment_ended_at:null}];
+      if(mine[step]) delete files[mine[step].id];
+      delete mine[step];
+      if(method==="DELETE") return [204];
+      const key=id(); files[key]=o.data;
+      return [201,mine[step]={id:key, step, kind:step.startsWith("p_")?"photo":"video", size:Math.floor(o.data.length*3/4), created_at:new Date().toISOString(), url:`/api/v1/media-files/${key}/`}];
+    },
+    visits(me,method,key,body){
+      const now=Date.now(), at=t=>Date.parse(t);
+      if(!key) return [200,Object.values(me.visits)];
+      if(method==="DELETE"){ if(at(me.visits[key]?.starts_at)<now) return [409,{}]; delete me.visits[key]; return [204]; }
+      if(!(at(body.starts_at)>now && at(body.starts_at)<now+730*DAY)) return [400,{}];
+      if(!me.visits[key] && Object.values(me.visits).filter(v=>at(v.starts_at)>now).length>=10) return [400,{limit:["Du har redan lagt in så många besök som går."]}];
+      return [200,me.visits[key]={id:key,...body}];
+    },
+    closure(me){
+      Object.assign(me,{closed:true, consent:null, diary:{}, visits:{}, declarations:[]}); delete me.device; delete media[me.id];
+      return [201,{}];
+    },
+  };
+
+  /* ---------------- Rutor ---------------- */
+  // Egna rutor, eftersom vissa webbplatser stoppar webbläsarens. Visas en i taget.
+  let queue=Promise.resolve();
+  function box(text,buttons){
+    const show=()=>new Promise(done=>{
+      const d=document.createElement("dialog"); d.className="demobox";
+      const p=document.createElement("p"); p.textContent=text; d.append(p);
+      const row=document.createElement("div"); d.append(row);
+      buttons.forEach(([label,value],i)=>{ const b=document.createElement("button"); b.className="btn"+(i?"":buttons.length>1?" ghost":""); b.textContent=label; b.onclick=()=>{ d.returnValue=value; d.close(); }; row.append(b); });
+      d.onclose=()=>{ d.remove(); done(d.returnValue==="ja"); };
+      document.body.append(d); d.showModal();
+    });
+    return queue=queue.then(show);
+  }
+  const tell=text=>box(String(text),[["OK",""]]);
+  const ask=text=>box(String(text),[["Nej",""],["Ja","ja"]]);
+  window.alert=tell;
+
+  /* ---------------- Telefonen ---------------- */
+  const cancelled=()=>Object.assign(new Error(),{code:"CANCELLED"});
+  const faceId=async()=>{ if(!await ask("Demo: här öppnas Face ID i den riktiga appen. Vill du fortsätta?")) throw cancelled(); };
+  const LOCK=KEY+"_lock", NOTICE=KEY+"_notis";
+  window.Capacitor={Plugins:{
+    CapacitorHttp:{async request(o){
+      await new Promise(r=>setTimeout(r,120));   // så att det känns som en riktig server
+      const [status,data=""]=answer(o.method,new URL(o.url).pathname,o), copy=structuredClone(data);
+      save(); return {status,data:copy};
+    }},
+    DeviceLock:{
+      status:async()=>({available:true, name:"Face ID", ...(localStorage.getItem(LOCK)?{device:localStorage.getItem(LOCK)}:{})}),
+      create:async()=>{ await faceId(); return {publicKey:"demo"}; },
+      save:async({device})=>localStorage.setItem(LOCK,device),
+      remove:async()=>localStorage.removeItem(LOCK),
+      sign:async()=>{ await faceId(); return {signature:"demo"}; },
+    },
+    Reminder:{
+      status:async()=>({permission:localStorage.getItem(NOTICE)||"prompt"}),
+      ask:async()=>{ localStorage.setItem(NOTICE,"granted"); await tell("Demo: du kan ställa in påminnelser här, men de kommer bara i den riktiga appen."); return {permission:"granted"}; },
+      schedule:async()=>{}, openSettings:async()=>{},
+    },
+    Documents:{
+      async shareText({name,text}){
+        const file=new File([text],name,{type:"application/json"});
+        if(navigator.canShare?.({files:[file]})) return navigator.share({files:[file]}).catch(()=>{});
+        const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),60e3);
+      },
+      sharePdf:async()=>window.print(),
+    },
+  }};
+
+  /* ---------------- Demoraden och bokningen ---------------- */
+  async function restart(){
+    if(!await ask("Vill du börja om? Allt du har fyllt i raderas och de påhittade uppgifterna kommer tillbaka.")) return;
+    Object.keys(localStorage).filter(k=>k.startsWith("lip")).forEach(k=>localStorage.removeItem(k)); location.reload();
+  }
+  let warned=false;
+  document.addEventListener("click",e=>{
+    if(warned || !e.target.closest?.('a[href*="bokadirekt.se"]')) return;
+    e.preventDefault(); warned=true;
+    tell("Länken går till klinikens riktiga bokning. Slutför ingen bokning där när du provar.\n\nTryck på knappen en gång till för att öppna den.");
+  },true);
+  return {ask, tell, restart};
+})();
+</script>
+<script>
+/* Patientappens texter, frågor och hjälpfunktioner.
+   Appen räknar INTE ut någon poäng, nivå eller sannolikhet (MDR-avgränsning enligt kravspecifikationen).
+   Den samlar in och strukturerar patientens egna svar; bedömningen görs av läkaren. */
+
+/* ============================================================
+   Lagring
+   ============================================================ */
+// Varje patient har sina egna uppgifter i telefonen, så att de inte blandas om flera loggar in.
+const store = {
+  user:"",
+  key(k){ return `lip_${this.user}_${k}` },
+  get(k,d){ try{ return JSON.parse(localStorage.getItem(this.key(k))) ?? d }catch{ return d } },
+  set(k,v){ localStorage.setItem(this.key(k), JSON.stringify(v)) },
+  clear(){ Object.keys(localStorage).filter(k=>k.startsWith(this.key(""))).forEach(k=>localStorage.removeItem(k)) },
+};
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Allmänna kännetecken – samma för alla, ingen jämförelse med patientens svar
+const TYPICAL_SIGNS = [
+  "Symmetrisk ökning av fett på ben, höfter och ibland armar",
+  "Fötter och händer påverkas inte",
+  "Smärta eller ömhet vid tryck",
+  "Man får lätt blåmärken",
+  "Tyngdkänsla och svullnad som ökar under dagen",
+  "Fettet minskar lite med kost och träning",
+  "Börjar ofta vid pubertet, graviditet eller klimakteriet",
+];
+
+function answered(q,a){
+  if(a==null) return false;
+  if(q.type==="multi") return a.length>0;
+  if(q.type==="numbers") return Object.values(a).some(v=>v!=null&&v!=="");
+  if(q.type==="text") return a.trim()!=="";
+  return true;
+}
+function answerText(q,a){
+  if(!answered(q,a)) return "–";
+  if(q.type==="single") return q.opts[a] ?? "–";
+  if(q.type==="multi") return a.map(i=>q.opts[i]).join(", ");
+  if(q.type==="scale") return a+" av 10";
+  if(q.type==="numbers") return q.fields.filter(([k])=>a[k]!=null&&a[k]!=="").map(([k,l,u])=>`${l} ${String(a[k]).replace(".",",")} ${u}`).join(", ");
+  return a;
+}
+
+/* ============================================================
+   Hälsodeklaration inför konsultation
+   Ett gemensamt formulär för symtom och hälsa.
+   type: single, multi, numbers, scale (1–10), text
+   detail: {on:[index], label}  → fritextfält som visas när svaret är ett av index (multi: något av dem)
+   when:   {id, on:[index]}    → frågan visas bara när en annan fråga har ett av dessa svar
+   opt:true → frågan är frivillig
+   none:true (multi) → sista alternativet utesluter de andra
+   important:[index] → svaret lyfts fram för läkaren inför behandling
+   ============================================================ */
+// Frågorna kommer alltid från servern (core/forms/health.json), aldrig från en egen kopia i appen.
+let HEALTH = [], HEALTH_Q = [], RED_FLAGS = [];
+function useForm(form){
+  HEALTH=form.sections.map(s=>({sec:s.id, title:s.title, intro:s.intro, q:s.questions}));
+  HEALTH_Q=HEALTH.flatMap(s=>s.q.map(q=>({...q, sec:s.sec, secTitle:s.title})));
+  RED_FLAGS=form.red_flags;
+}
+const HEALTH_VALID_DAYS = 180;
+function hVisible(q,a){ if(!q.when) return true; const v=a[q.when.id]; return Array.isArray(v)? v.some(i=>q.when.on.includes(i)) : q.when.on.includes(v); }
+function hDetailOn(q,a){ if(!q.detail) return false; const v=a[q.id]; return Array.isArray(v)? v.some(i=>q.detail.on.includes(i)) : q.detail.on.includes(v); }
+function hMissing(a){ return HEALTH_Q.filter(q=>hVisible(q,a) && !q.opt && !answered(q,a[q.id])); }
+function hImportant(q,a){ if(!q.important) return false; const v=a[q.id]; return Array.isArray(v)? v.some(i=>q.important.includes(i)) : q.important.includes(v); }
+function hAnswerText(q,a){ const t=answerText(q,a[q.id]); const d=(a[q.id+"_d"]||"").trim(); return hDetailOn(q,a)&&d ? t+" – "+d : t; }
+
+/* ============================================================
+   Innehåll som kliniken kan redigera (CMS i läkarvyn)
+   ============================================================ */
+const ARTICLES = [
+ {id:"vad", t:"Vad är lipödem?", b:`<p>Lipödem är en kronisk sjukdom där underhudsfettet ökar på ett onormalt sätt, oftast på höfter, lår och underben och ibland på armarna. Ökningen är symmetrisk, alltså lika på båda sidor, och fötter och händer brukar inte påverkas.</p><p>Sjukdomen drabbar nästan bara kvinnor och börjar ofta när hormonerna förändras: i puberteten, vid en graviditet eller kring klimakteriet. Den är ofta ärftlig.</p><p>Lipödem förväxlas ofta med vanlig övervikt. Skillnaden är att lipödemfett ofta gör ont, att man lätt får blåmärken och att fettet inte försvinner med kost och träning.</p>`},
+ {id:"symtom", t:"Typiska symtom", b:`<ul><li>Ben (och ibland armar) som är oproportionerligt stora jämfört med resten av kroppen</li><li>Lika på båda sidor, medan fötter och händer är smala</li><li>Smärta, ömhet vid beröring eller tryck</li><li>Man får lätt blåmärken</li><li>Tyngdkänsla och svullnad som ofta blir värre under dagen och i värme</li><li>Fettet påverkas lite av bantning och träning</li></ul>`},
+ {id:"skillnad", t:"Lipödem, övervikt eller lymfödem?", b:`<table><tr><th></th><th>Lipödem</th><th>Övervikt</th><th>Lymfödem</th></tr><tr><td>Var</td><td>Ben/armar, symmetriskt</td><td>Hela kroppen</td><td>Ofta ena sidan</td></tr><tr><td>Fötter</td><td>Påverkas inte</td><td>Kan påverkas</td><td>Ofta svullna</td></tr><tr><td>Smärta</td><td>Ofta</td><td>Sällan</td><td>Ibland</td></tr><tr><td>Blåmärken</td><td>Ofta</td><td>Nej</td><td>Nej</td></tr><tr><td>Kost &amp; träning</td><td>Liten effekt på benen</td><td>God effekt</td><td>Liten effekt</td></tr></table><p>Tillstånden kan också förekomma samtidigt. Därför behövs en läkarundersökning.</p>`},
+ {id:"stadier", t:"Stadier", b:`<p>Lipödem delas ofta in i tre stadier utifrån hur huden och vävnaden ser ut:</p><ul><li><b>Stadium 1:</b> Huden är slät, men fettvävnaden känns knölig när man klämmer</li><li><b>Stadium 2:</b> Huden blir ojämn med gropar och större knölar</li><li><b>Stadium 3:</b> Stora valkar av vävnad som kan hänga över knän och höfter</li></ul><p>Stadiet säger mer om utseendet än om hur ont det gör. Det är läkaren som bedömer stadium.</p>`},
+ {id:"konservativ", t:"Behandling utan kirurgi", b:`<p>Konservativ behandling tar inte bort lipödemfettet, men kan minska smärta, svullnad och tyngdkänsla:</p><ul><li><b>Kompression:</b> måttanpassade kompressionsplagg, ofta platstickade</li><li><b>Manuellt lymfdränage:</b> en lätt massage som minskar svullnad</li><li><b>Rörelse:</b> t.ex. vattengympa, simning, cykling och promenader</li><li><b>Kost och vikt:</b> att undvika viktuppgång minskar belastningen</li><li><b>Psykiskt stöd:</b> många mår dåligt av sjukdomen. Det är viktigt att få stöd.</li></ul>`},
+ {id:"kirurgi", t:"Fettsugning vid lipödem", b:`<p>Fettsugning är den enda behandlingen som tar bort lipödemfettet. Studier visar att många patienter får mindre smärta, färre blåmärken och bättre livskvalitet efteråt.</p><p>Vid lipödem används skonsamma tekniker som skyddar lymfkärlen. På Estetikum använder vi <b>laserassisterad fettsugning (SmartLipo)</b>, där laserenergi gör fettet lättare att avlägsna.</p><p>Ofta behövs flera behandlingstillfällen, och efteråt används kompression under en period. Om fettsugning passar dig avgörs alltid vid en läkarkonsultation.</p>`},
+ {id:"forberedelse", t:"Förberedelser och eftervård vid operation", b:`<ul><li>Inför operationen går läkaren igenom din hälsa, dina mediciner och vilka områden som ska behandlas</li><li>Du får måttanpassade kompressionsplagg som används efter ingreppet</li><li>De första dagarna är det vanligt med svullnad, ömhet och blåmärken</li><li>Rörelse som promenader rekommenderas tidigt, men undvik tung träning tills läkaren säger annat</li><li>Uppföljning sker enligt den plan du får av kliniken</li></ul>`},
+ {id:"konsultation", t:"Så går en konsultation till", b:`<ul><li>Du fyller i hälsodeklarationen och tar bilder enligt guiden i appen</li><li>Du bokar tid hos Estetikum på Bokadirekt, via knappen i appen</li><li>Läkaren går igenom dina svar och bilder och frågar om din historia</li><li>Du får veta vad dina besvär kan bero på och vilka behandlingar som finns</li><li>Vid behov bokas ett fysiskt besök på kliniken i Djursholm för undersökning</li></ul>`},
+];
+
+/* ============================================================
+   Bild- och videoprotokoll
+   ============================================================ */
+const SIL = {
+  front:{vb:"0 0 200 420", d:"M92 64 L92 74 Q70 78 58 88 Q50 96 48 120 L40 200 Q38 214 44 222 L50 220 L56 200 L62 140 L66 130 Q70 160 70 190 Q64 210 66 240 Q70 290 76 330 Q78 370 76 395 L70 405 L90 405 L92 395 Q94 360 96 330 L98 260 L100 250 L102 260 L104 330 Q106 360 108 395 L110 405 L130 405 L124 395 Q122 370 124 330 Q130 290 134 240 Q136 210 130 190 Q130 160 134 130 L138 140 L144 200 L150 220 L156 222 Q162 214 160 200 L152 120 Q150 96 142 88 Q130 78 108 74 L108 64 Z", head:[100,40,20,25]},
+  side:{vb:"0 0 200 420", d:"M96 63 L94 74 Q80 80 80 100 Q80 140 84 170 Q76 190 78 215 Q80 250 88 290 Q90 330 88 395 L84 405 L120 405 L110 395 Q110 340 112 300 Q122 260 124 220 Q126 195 116 175 Q118 140 118 110 Q118 82 106 74 L104 63 Z M104 92 L150 70 L156 80 L110 104 Z", head:[100,40,18,24]},
+  arms:{vb:"0 0 200 420", d:"M92 64 L92 74 Q72 78 66 90 L66 130 Q70 160 70 190 Q64 210 66 240 Q70 290 76 330 Q78 370 76 395 L70 405 L90 405 L92 395 Q94 360 96 330 L98 260 L100 250 L102 260 L104 330 Q106 360 108 395 L110 405 L130 405 L124 395 Q122 370 124 330 Q130 290 134 240 Q136 210 130 190 Q130 160 134 130 L134 90 Q128 78 108 74 L108 64 Z M68 82 L8 82 Q2 82 2 90 Q2 98 8 98 L68 98 Z M132 82 L192 82 Q198 82 198 90 Q198 98 192 98 L132 98 Z", head:[100,40,20,25]},
+  ankles:{vb:"0 0 200 420", d:"M30 0 L34 250 Q36 300 30 330 Q22 355 14 372 Q12 384 24 386 L88 386 Q94 380 90 368 L86 330 Q82 290 84 250 L88 0 Z M112 0 L116 250 Q118 290 114 330 L110 368 Q106 380 112 386 L176 386 Q188 384 186 372 Q178 355 170 330 Q164 300 166 250 L170 0 Z"},
+  close:{vb:"0 0 200 420", d:"M30 90 L170 90 L170 330 L30 330 Z"},
+};
+const PHOTO_STEPS = [
+  {id:"p_front", kind:"photo", sil:"front", t:"Helkropp framifrån", i:"Stå rakt med fötterna axelbrett isär och tårna rakt fram. Låt armarna hänga en bit ut från kroppen."},
+  {id:"p_back", kind:"photo", sil:"front", t:"Helkropp bakifrån", i:"Samma position, men med ryggen mot kameran. Viktigt för att se stuss, baksida lår och knäveck."},
+  {id:"p_right", kind:"photo", sil:"side", t:"Höger profil", i:"Stå med höger sida mot kameran. Lyft armarna lätt framåt så att höft och lår syns fritt."},
+  {id:"p_left", kind:"photo", sil:"side", mirror:true, t:"Vänster profil", i:"Stå med vänster sida mot kameran. Lyft armarna lätt framåt så att höft och lår syns fritt."},
+  {id:"p_ankles", kind:"photo", sil:"ankles", t:"Närbild underben och anklar", i:"Fotografera underbenen och fötterna framifrån, så att övergången mellan ankel och fot syns tydligt."},
+  {id:"p_arms", kind:"photo", sil:"arms", optional:true, t:"Armar", i:"Om du har besvär i armarna: stå framifrån med armarna rakt ut åt sidorna och handflatorna nedåt."},
+];
+const VIDEO_STEPS = [
+  {id:"v_walk", kind:"video", sil:"side", t:"Gång", i:"Filma från sidan medan du går 4–5 steg i normal takt fram och tillbaka. 10–15 sekunder."},
+  {id:"v_wobble", kind:"video", sil:"front", t:"Vävnadens rörlighet", i:"Stå stilla framifrån. Vrid lätt och snabbt på höften eller lyft hälarna lätt från golvet. Cirka 10 sekunder."},
+  {id:"v_pinch", kind:"video", sil:"close", t:"Hudstruktur", i:"Närbild: nyp försiktigt i huden på utsidan av låret eller överarmen så att ytan syns. Cirka 10 sekunder."},
+];
+const MEDIA_STEPS=[...PHOTO_STEPS,...VIDEO_STEPS];
+const MAX_VIDEO_SEC=15, RETENTION_DAYS=30;
+function silSVG(key,{mirror=false,cls=""}={}){
+  const s=SIL[key];
+  return `<svg class="${cls}" viewBox="${s.vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g ${mirror?'transform="translate(200,0) scale(-1,1)"':""}>
+    ${s.head?`<ellipse cx="${s.head[0]}" cy="${s.head[1]}" rx="${s.head[2]}" ry="${s.head[3]}"/>`:""}<path d="${s.d}"/></g></svg>`;
+}
+// Komprimera en bild till max 1600 px på längsta sidan
+function compressImage(src, max=1600, q=.82){
+  const w=src.videoWidth||src.naturalWidth||src.width, h=src.videoHeight||src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement("canvas"); c.width=Math.round(w*k); c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",q));
+}
+const fmtSize=b=>b>1e6?(b/1e6).toFixed(1).replace(".",",")+" MB":Math.round(b/1e3)+" kB";
+
+/* ============================================================
+   Symtomdagbok – fält, beräkningar och graf
+   ============================================================ */
+const SYMPTOMS = [
+  ["pain","Smärta","#c58656"],
+  ["tender","Tryckömhet","#8a6a9c"],
+  ["heavy","Tyngdkänsla","#4a4238"],
+  ["swell","Svullnad","#7b8db0"],
+];
+const MEASURES = [
+  ["weight","Vikt","kg"],["ankle","Ankel","cm"],["calf","Vad","cm"],["knee","Knä","cm"],
+  ["thigh","Lår","cm"],["hip","Stuss","cm"],["waist","Midja","cm"],["arm","Överarm","cm"],
+];
+const todayStr = () => new Date().toLocaleDateString("sv-SE");
+const dayDiff = (a,b) => Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+function inRange(list,days){ const t=todayStr(); return list.filter(e=>dayDiff(e.date,t)<days); }
+const avg = (arr,k) => { const v=arr.map(e=>e[k]).filter(x=>x!=null&&x!==""); return v.length?(v.reduce((s,x)=>s+ +x,0)/v.length):null; };
+const r1 = x => x==null?"–":(Math.round(x*10)/10).toLocaleString("sv-SE");
+const sgn = d => (d>0?"+":d<0?"−":"±")+r1(Math.abs(d));
+function stats(list){
+  const o={n:list.length};
+  for(const [k] of SYMPTOMS) o[k]=r1(avg(list,k));
+  o.compPct = list.length?Math.round(list.filter(e=>e.comp).length/list.length*100):0;
+  o.mldDays = list.filter(e=>e.mld).length;
+  const move=avg(list,"move"); o.move = move==null?"–":Math.round(move);   // – = ej angivet
+  o.bruiseDays = list.filter(e=>e.bruise>0).length;
+  return o;
+}
+function measureChange(list){
+  return MEASURES.map(([k,label,unit])=>{
+    const v=list.filter(e=>e[k]!=null&&e[k]!=="");
+    if(!v.length) return null;
+    const f=v[0], l=v[v.length-1];
+    return {key:k,label,unit,last:r1(l[k]),diff:Math.round((l[k]-f[k])*10)/10,
+      firstDate:new Date(f.date+"T12:00").toLocaleDateString("sv-SE",{day:"numeric",month:"short"})};
+  }).filter(Boolean);
+}
+function chartSVG(list,days,W=360,H=170){
+  const pl=24,pr=8,pt=8,pb=22, w=W-pl-pr, h=H-pt-pb, t=todayStr();
+  const x=d=>pl+w*(1-dayDiff(d,t)/(Math.max(days,2)-1)), y=v=>pt+h*(1-(v-1)/9);
+  const line=(k,c)=>{ const pts=list.filter(e=>e[k]!=null).map(e=>`${x(e.date).toFixed(1)},${y(e[k]).toFixed(1)}`);
+    return `<polyline fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(" ")}"/>`+
+      (list.length<=31?list.filter(e=>e[k]!=null).map(e=>`<circle cx="${x(e.date).toFixed(1)}" cy="${y(e[k]).toFixed(1)}" r="2.4" fill="${c}"/>`).join(""):""); };
+  const grid=[1,5,10].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e6ddd1"/><text x="${pl-6}" y="${y(v)+4}" font-size="10" fill="#8c8177" text-anchor="end">${v}</text>`).join("");
+  const start=new Date(); start.setDate(start.getDate()-(days-1));
+  const lbl=d=>d.toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
+  const comp=list.filter(e=>e.comp).map(e=>`<rect x="${x(e.date)-1.5}" y="${H-pb+4}" width="3" height="4" rx="1" fill="#a5673a" opacity=".45"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Graf över symtom">${grid}
+    ${[...SYMPTOMS].reverse().map(([k,,c])=>line(k,c)).join("")}${comp}
+    <text x="${pl}" y="${H-2}" font-size="10" fill="#8c8177">${lbl(start)}</text>
+    <text x="${W-pr}" y="${H-2}" font-size="10" fill="#8c8177" text-anchor="end">Idag</text></svg>`;
+}
+const chartLegend = () => `<div class="legend">${SYMPTOMS.map(([,l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}<span><i style="background:#a5673a;opacity:.45;height:5px"></i>Dag med kompression</span></div>`;
+</script>
+<script>
+/* Kopplingen till servern: inloggning, hälsodeklaration, symtomdagbok, bilder, video och besök.
+   Inloggningsnyckeln och svaren finns bara i minnet, aldrig sparade i telefonen. */
+const SERVER = "http://localhost:8000";   // Bara för test på den egna datorn. Byts till https i etapp 3.
+const IDLE_MINUTES = 30;                  // Samma som APP_SESSION_IDLE_MINUTES på servern
+let token = null;
+
+class ServerError extends Error {
+  constructor(status, data){ super("Servern svarade "+status); this.status=status; this.data=data||{}; }   // status 0 = ingen kontakt
+}
+// file = body är en fil som base64, med filens typ. binary = svaret är en fil och kommer som base64.
+async function api(method, path, body, {file, binary}={}){
+  const used=token;
+  let r;
+  try{
+    // Anropet görs av iPhone och inte av webbvyn, så servern behöver inte öppnas för andra webbplatser.
+    r=await Capacitor.Plugins.CapacitorHttp.request({ url:SERVER+path, method, connectTimeout:15000, readTimeout:file||binary?120000:15000,
+      headers:{Accept:"application/json", ...(used?{Authorization:"Bearer "+used}:{}), ...(body?{"Content-Type":file||"application/json"}:{})},
+      ...(body?{data:file?body:JSON.stringify(body)}:{}), ...(file?{dataType:"file"}:{}), ...(binary?{responseType:"arraybuffer"}:{}) });
+  }catch(e){ throw new ServerError(0); }
+  if(r.status===401 && used && used===token) sessionEnded();
+  if(r.status>=400) throw new ServerError(r.status, r.data);
+  return r.data;
+}
+const declUrl = (rest="") => `/api/v1/patients/${S.user.patient}/declarations/${rest}`;
+const errorText = e => e.status===0 ? "Appen får ingen kontakt med servern. Kontrollera nätet och försök igen."
+  : e.status===401 ? "Du har loggats ut. Logga in igen." : "Något gick fel på servern. Försök igen om en stund.";
+
+/* ---------------- Inloggning ---------------- */
+// Testinloggning. Ersätts av BankID i etapp 3; resten av filen kan vara kvar.
+const testUsers = () => api("GET","/dev/app/users/").then(d=>d.users);
+const signIn = userId => api("POST",`/dev/app/login/${userId}/`).then(r=>startSession(r.token,true));
+async function startSession(newToken,strong){
+  let kept=null, entry=null;
+  token=newToken;
+  try{
+    const me=await api("GET","/api/v1/me/");
+    if(S.user?.id===me.id){ if(S.dirty) kept={draft:S.draft, h:S.h, flags:S.flags}; entry=S.entry; }
+    clearPerson();
+    S.user={id:me.id, name:me.name, patient:me.patient_id, strong};
+    await Promise.all([loadDeclarations(), loadDiary(), loadMedia(), loadVisits()]);
+  }catch(e){ token=null; throw e; }
+  loadLocal(); syncReminders();
+  if(kept){   // svar som inte hann sparas innan patienten loggades ut
+    if(S.draft?.id===kept.draft.id && S.draft.revision===kept.draft.revision){ S.h=kept.h; S.flags=kept.flags; hSave(); }
+    else alert("Dina senaste svar i hälsodeklarationen kunde inte sparas, eftersom den har ändrats. Kontrollera svaren.");
+  }
+  touched=Date.now();
+  if(entry && S.consent && S.onb?.done){ S.entry=entry; return go("diaryEntry","diary"); }   // en logg som inte hann sparas
+  go(S.onb?.done?"home":"onbPrivacy","home");
+}
+/* ---------------- Face ID ---------------- */
+const Lock = Capacitor.Plugins.DeviceLock;
+let lock={available:false, name:"Face ID"};   // device finns när Face ID är påslaget
+const readLock = async()=>{ lock=await Lock.status(); };
+async function unlock(){
+  try{
+    const {challenge}=await api("POST","/api/v1/app-unlock/start/",{device:lock.device});
+    const {signature}=await Lock.sign({challenge, reason:"Lås upp dina uppgifter"});
+    await startSession((await api("POST","/api/v1/app-unlock/",{device:lock.device, signature})).token,false);
+  }catch(e){
+    if(e.code==="CANCELLED") return render();
+    if(e.status===401 || e.code==="MISSING"){   // t.ex. efter 90 dagar eller när en ny telefon har kopplats
+      await Lock.remove(); await readLock(); render();
+      return alert("Du behöver logga in på nytt. Därefter kan du slå på "+lock.name+" igen.");
+    }
+    render(); alert(e.status===undefined ? "Upplåsningen misslyckades. Försök igen eller logga in på nytt." : errorText(e));
+  }
+}
+async function enableLock(){
+  if(!S.user.strong){ render(); return alert("Logga ut och logga in på nytt för att slå på "+lock.name+"."); }
+  try{
+    const {publicKey}=await Lock.create({reason:"Slå på upplåsning av LipedeME"});
+    await Lock.save({device:(await api("POST","/api/v1/app-device/",{public_key:publicKey})).device});
+  }catch(e){
+    if(e.code!=="CANCELLED"){
+      await Lock.remove();
+      if(token) alert(e.status===403 ? "Det har gått en stund sedan du loggade in. Logga ut och in igen för att slå på "+lock.name+"."
+        : e.status===undefined ? lock.name+" kunde inte slås på." : errorText(e));
+    }
+  }
+  await readLock(); render();
+}
+async function disableLock(){
+  try{ await api("DELETE","/api/v1/app-device/"); }
+  catch(e){ render(); if(token) alert(errorText(e)); return; }
+  await Lock.remove(); await readLock(); render();
+}
+
+// Osparade svar ligger kvar i minnet tills samma patient har loggat in igen.
+function sessionEnded(){
+  if(S.view!=="diaryEntry") S.entry=null;
+  const lost=cam?.blob ? (cam.step.kind==="photo"?" Bilden":" Klippet")+" sparades inte." : "";
+  token=null; clearTimeout(saveTimer); closeCapture();
+  go("onbWelcome","home"); alert("Du har loggats ut. Logga in igen."+lost);
+}
+async function logout(){
+  if(!await saveNow() && token && !await demo.ask("Dina senaste svar är inte sparade. Vill du logga ut ändå?")) return;
+  if(!token) return;
+  const ending=api("POST","/api/v1/logout/").catch(()=>{});
+  await Promise.race([ending, new Promise(r=>setTimeout(r,3000))]);
+  token=null; clearPerson(); go("onbWelcome","home");
+}
+/* Raderar kontot. Servern stänger det och raderar det som är patientens eget, kliniken tar hand om resten. */
+async function closeAccount(){
+  const email=$("#cmail").value.trim();
+  if(!$("#cmail").checkValidity()) return alert("Kontrollera e-postadressen, eller lämna fältet tomt.");
+  if(!await demo.ask("Vill du radera ditt konto? Dagboken raderas direkt och du loggas ut. Det går inte att ångra.")) return;
+  const user=S.user;
+  clearTimeout(saveTimer); $("#main").inert=true; $("#tabs").inert=true;
+  try{ await api("POST",`/api/v1/patients/${user.patient}/closure/`,{email}); }
+  catch(e){
+    if(token && S.user===user) alert(e.status===400 ? "Kontrollera e-postadressen, eller lämna fältet tomt."
+      : errorText(e)+" Det är inte bekräftat att kontot är raderat. Försök igen, eller logga ut och in för att se om det finns kvar.");
+    return;
+  }finally{ $("#main").inert=false; $("#tabs").inert=false; }
+  if(S.user!==user) return;
+  token=null; store.clear();
+  Object.assign(S,{bookings:[], diary:[], consent:null}); S.reminder.on=false;
+  await syncReminders();   // tar bort notiserna ur telefonen
+  try{ await Lock.remove(); await readLock(); }catch(e){}
+  clearPerson(); go("onbWelcome","home");
+  alert("Ditt konto är raderat."+(email?" Du får ett mejl när kliniken är klar med resten.":" Kliniken tar hand om resten inom en månad."));
+}
+let touched=Date.now();
+function checkIdle(){ if(token && Date.now()-touched > IDLE_MINUTES*60e3) sessionEnded(); }
+for(const type of ["pointerdown","input"]) document.addEventListener(type,()=>{ checkIdle(); touched=Date.now(); },true);
+setInterval(checkIdle,30e3);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveNow(); else checkIdle(); });
+
+/* ---------------- Hälsodeklarationen ---------------- */
+// Patientens senaste inskickade deklaration och eventuella utkast
+async function loadDeclarations(){
+  const list=await api("GET",declUrl());
+  const sent=list.filter(d=>d.status==="submitted").sort((a,b)=>b.submitted_at.localeCompare(a.submitted_at))[0];
+  const health=sent ? toHealth(await api("GET",declUrl(sent.id+"/"))) : null;
+  if(list.some(d=>d.status==="draft")) await openDraft();
+  else { S.draft=null; S.h={}; S.flags=null; S.dirty=false; }
+  S.health=health;
+}
+const toHealth = d => ({ date:Date.parse(d.submitted_at), answers:d.answers, questions:d.questions,
+  flags:d.red_flags.map(i=>d.questions.red_flags[i]) });
+// Öppnar utkastet eller börjar ett nytt. Servern flyttar med svaren från den förra deklarationen.
+async function openDraft(){
+  const d=await api("POST",declUrl());
+  S.draft={id:d.id, revision:d.revision, questions:d.questions}; S.h=d.answers; S.flags=d.red_flags;
+  S.dirty=false; S.saveError=""; S.hTried=false;
+}
+
+let saveTimer=null, saving=null, edits=0;
+function hSave(){
+  S.dirty=true; edits++; clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,800); showSaved();
+}
+// Sparar direkt. Svarar true när allt är sparat.
+function saveNow(){
+  clearTimeout(saveTimer);
+  return saving ||= saveAll().finally(()=>{ saving=null; showSaved(); });
+}
+async function saveAll(){
+  while(token && S.draft && S.dirty){
+    const draft=S.draft, edit=edits, answers=structuredClone(S.h), red_flags=S.flags;
+    try{
+      const r=await api("PUT",declUrl(draft.id+"/"),{revision:draft.revision, answers, red_flags});
+      if(S.draft!==draft) return false;
+      draft.revision=r.revision; draft.unsure=[]; S.saveError="";
+      if(edit===edits) S.dirty=false;
+    }catch(e){
+      if(S.draft!==draft || !token) return false;
+      if(e.status===409){ if(await resolveConflict(draft)) continue; return false; }
+      if(e.status===400){
+        const names=(e.data.invalid||[]).map(id=>HEALTH_Q.find(q=>q.id===id.replace(/_d$/,""))?.text).filter(Boolean);
+        S.saveError="Svaren är inte sparade. Kontrollera svaret på: "+(names.join(", ")||"den senaste frågan");
+      }else{
+        (draft.unsure ||= []).push({answers, red_flags});   // kan ha kommit fram ändå
+        S.saveError="Svaren är inte sparade än. Appen försöker igen.";
+        saveTimer=setTimeout(saveNow,10e3);
+      }
+      return false;
+    }
+  }
+  return !S.dirty;
+}
+const sorted = v => Array.isArray(v) ? v.map(sorted)
+  : v && typeof v==="object" ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])) : v;
+const same = (a,b) => JSON.stringify(sorted(a))===JSON.stringify(sorted(b));
+// Servern har en annan version. Var det vår egen sparning, där bara svaret försvann på vägen, fortsätter vi.
+async function resolveConflict(draft){
+  const h=S.h, flags=S.flags;
+  try{ await loadDeclarations(); }
+  catch(e){
+    S.dirty=true; S.saveError="Svaren är inte sparade än. Appen försöker igen."; saveTimer=setTimeout(saveNow,10e3); return false;
+  }
+  if(S.draft?.id===draft.id && draft.unsure?.some(sent=>same({answers:S.h, red_flags:S.flags},sent))){ S.h=h; S.flags=flags; S.dirty=true; return true; }
+  go(S.draft?"healthIntro":S.health?"healthDone":"home","form");
+  alert("Hälsodeklarationen har ändrats på en annan enhet eller redan skickats in. Du ser nu den senaste versionen.");
+  return false;
+}
+function saveStatus(){ return S.saveError || (S.dirty ? "Sparar…" : "Dina svar är sparade."); }
+function showSaved(){ const el=$("#saved"); if(el){ el.textContent=saveStatus(); el.classList.toggle("bad",!!S.saveError); } }
+
+async function submitDeclaration(){
+  if(!await saveNow()){ if(token && S.draft){ go("healthSign","form"); alert(S.saveError||"Svaren kunde inte sparas. Försök igen."); } return; }
+  const draft=S.draft; if(!draft) return go("healthIntro","form");
+  try{
+    S.health=toHealth(await api("POST",declUrl(draft.id+"/submit/"),{revision:draft.revision}));
+    S.draft=null; S.h={}; S.flags=null;
+    go("healthDone","form");
+  }catch(e){
+    if(!token) return;
+    if(e.status===409){
+      // Kan bero på att den redan kom fram men att svaret försvann på vägen.
+      try{ await loadDeclarations(); }catch(e2){ go("healthSign","form"); return alert(errorText(e2)); }
+      if(!S.draft && S.health) return go("healthDone","form");
+      go("healthIntro","form"); return alert("Frågorna eller svaren har ändrats. Gå igenom hälsodeklarationen igen.");
+    }
+    go("healthSign","form");
+    alert(e.status===400 ? "Några svar saknas. Gå igenom hälsodeklarationen igen." : errorText(e)+" Hälsodeklarationen är inte bekräftad som inskickad.");
+  }
+}
+
+/* ---------------- Symtomdagboken ---------------- */
+const diaryUrl = (rest="") => `/api/v1/patients/${S.user.patient}/diary/${rest}`;
+// Appens namn på fälten → serverns
+const DIARY_FIELDS = {pain:"pain", tender:"tenderness", heavy:"heaviness", swell:"swelling", bruise:"bruises",
+  comp:"compression", mld:"lymph_drainage", move:"movement_minutes", note:"note"};
+const fromServer = d => ({date:d.date, ...Object.fromEntries(Object.entries(DIARY_FIELDS).map(([k,name])=>[k,d[name]])),
+  ...Object.fromEntries(MEASURES.map(([k])=>[k,d.measurements[k]??null]))});
+const toServer = e => ({...Object.fromEntries(Object.entries(DIARY_FIELDS).map(([k,name])=>[name,e[k]])),
+  measurements:Object.fromEntries(MEASURES.filter(([k])=>e[k]!=null).map(([k])=>[k,e[k]]))});
+// Tomt fält ger null, och det som inte är ett tal ger NaN
+const toNumber = v => v.trim()==="" ? null : Number(v.trim().replace(",","."));
+
+async function loadDiary(){
+  const user=S.user, d=await api("GET",diaryUrl());
+  if(S.user===user) Object.assign(S,{consent:d.consent_given_at, consentText:d.consent_text, diary:d.entries.map(fromServer)});
+}
+// Ett anrop i taget. Svarar true när servern har bekräftat och patienten fortfarande är inloggad.
+let diaryBusy=false;
+async function diaryCall(work){
+  if(diaryBusy) return false;
+  const user=S.user;
+  diaryBusy=true; $("#main").inert=true;
+  try{ await work(); return !!token && S.user===user; }
+  catch(e){
+    if(!token || S.user!==user) return false;
+    if(e.status===409 || e.status===403){   // samtycket eller dess text har ändrats
+      try{ await loadDiary(); }catch(e2){}
+      render(); alert(e.status===409 ? "Texten om samtycke har ändrats. Läs den igen." : "Dagboken kräver ditt samtycke. Loggen är inte sparad.");
+    }else alert(e.status===400 ? "Loggen är inte sparad. Kontrollera värdena." : errorText(e)+" Ändringen är inte bekräftad.");
+    return false;
+  }finally{ diaryBusy=false; $("#main").inert=false; syncReminders(); }
+}
+async function giveDiaryConsent(){
+  const ok=await diaryCall(async()=>{ S.consent=(await api("POST",diaryUrl("consent/"),{text:S.consentText})).consent_given_at; });
+  if(token && S.onb?.done) render();
+  return ok;
+}
+async function withdrawDiaryConsent(){
+  if(!await demo.ask("Vill du återkalla ditt samtycke till symtomdagboken? Vårdpersonalen kan då inte längre se den, och nya loggar sparas inte.")) return render();
+  const remove=S.diary.length>0 && await demo.ask("Vill du också radera dina "+S.diary.length+" sparade loggar? Det går inte att ångra.\n\nVäljer du Nej finns de kvar, men bara du kan se dem.");
+  await sendWithdrawal(remove);
+}
+async function removeDiary(){
+  if(await demo.ask("Vill du radera dina "+S.diary.length+" sparade loggar? Det går inte att ångra.")) await sendWithdrawal(true);
+}
+async function sendWithdrawal(remove){
+  await diaryCall(async()=>{ await api("DELETE",diaryUrl("consent/"),{delete_entries:remove}); S.consent=null; S.reminder.on=false; store.set("reminder",S.reminder); if(remove) S.diary=[]; });
+  if(token) render();
+}
+async function saveEntry(){
+  const e=S.entry, wrong=[];
+  if(e.move!=null && !(Number.isInteger(e.move) && e.move>=0 && e.move<=1440)) wrong.push("Rörelse (hela minuter)");
+  for(const [k,label] of MEASURES) if(e[k]!=null && !(e[k]>=1 && e[k]<=500)) wrong.push(label);
+  if(wrong.length) return alert("Kontrollera: "+wrong.join(", ")+".");
+  if(await diaryCall(async()=>{
+    const saved=fromServer(await api("PUT",diaryUrl(e.date+"/"),toServer(e)));
+    S.diary=S.diary.filter(x=>x.date!==e.date).concat([saved]);
+  }) && S.entry===e){ S.entry=null; if(S.view==="diaryEntry") go("diary","diary"); else render(); }
+}
+async function deleteEntry(){
+  const e=S.entry;
+  if(!await demo.ask("Vill du ta bort loggen? Det går inte att ångra.")) return;
+  if(await diaryCall(async()=>{ await api("DELETE",diaryUrl(e.date+"/")); S.diary=S.diary.filter(x=>x.date!==e.date); })
+    && S.entry===e){ S.entry=null; if(S.view==="diaryEntry") go("diary","diary"); else render(); }
+}
+
+/* ---------------- Besök ---------------- */
+// Appen väljer besökets id, så att det inte blir två om svaret försvinner och patienten försöker igen.
+const newId = () => { const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=b[6]&15|64; b[8]=b[8]&63|128;
+  return [...b].map(x=>x.toString(16).padStart(2,"0")).join("").replace(/(.{8})(.{4})(.{4})(.{4})/,"$1-$2-$3-$4-"); };
+const visitUrl = (rest="") => `/api/v1/patients/${S.user.patient}/visits/${rest}`;
+const toVisit = (v,remind=false) => ({id:v.id, ts:Date.parse(v.starts_at), mode:v.mode, note:v.note, remind});
+// Vilka besök patienten vill bli påmind om finns bara i telefonen
+const storeRemind = () => store.set("remind",S.bookings.filter(b=>b.remind).map(b=>b.id));
+async function loadVisits(){
+  const user=S.user, list=await api("GET",visitUrl());
+  if(S.user===user) S.bookings=list.map(v=>toVisit(v));
+}
+async function saveVisit(b,ts){
+  const user=S.user, v=await api("PUT",visitUrl(b.id+"/"),{starts_at:new Date(ts).toISOString(), mode:b.mode, note:b.note.trim()});
+  if(S.user!==user) return;
+  S.bookings=S.bookings.filter(x=>x.id!==v.id).concat([toVisit(v,b.remind)]); storeRemind();
+}
+async function removeVisit(id){
+  const user=S.user;
+  await api("DELETE",visitUrl(id+"/"));
+  if(S.user!==user) return;
+  S.bookings=S.bookings.filter(b=>b.id!==id); storeRemind();
+}
+
+/* ---------------- Bilder och video ---------------- */
+// Filerna sparas aldrig i telefonen. De som visas finns i minnet tills patienten loggar ut.
+const MAX_UPLOAD = 40*1024*1024;   // Samma som MAX_VIDEO_BYTES på servern
+const mediaUrl = (rest="") => `/api/v1/patients/${S.user.patient}/media/${rest}`;
+const toMedia = (m,url) => ({id:m.id, kind:m.kind, size:m.size, created:m.created_at, link:m.url, url});
+const toBase64 = blob => new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result.split(",")[1]); r.onerror=()=>no(r.error); r.readAsDataURL(blob); });
+const toBlob = (data,type) => new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type});
+const forget = m => { if(m?.url) URL.revokeObjectURL(m.url); };
+
+// Svarar true om något har ändrats sedan sist
+async function loadMedia(){
+  const user=S.user, {items,treatment_ended_at:ended}=await api("GET",mediaUrl());
+  if(S.user!==user) return false;
+  S.ended=ended;
+  const old=S.media; S.media={};
+  for(const m of items){ const same=old[m.step]?.id===m.id; S.media[m.step]=toMedia(m, same?old[m.step].url:undefined); if(same) delete old[m.step]; }
+  const gone=Object.values(old); gone.forEach(forget);
+  return gone.length>0 || Object.values(S.media).some(m=>!m.url);
+}
+// Hämtar filen första gången den ska visas. Länken gäller i fem minuter, sedan behövs en ny.
+async function mediaFile(step){
+  const m=S.media[step];
+  if(!m || m.url) return m?.url;
+  const get=link=>api("GET",link,undefined,{binary:true});
+  let data;
+  try{ data=await get(m.link); }
+  catch(e){
+    if(e.status!==404) throw e;
+    await loadMedia(); if(S.media[step]?.id!==m.id) return;
+    data=await get(S.media[step].link);
+  }
+  const now=S.media[step];
+  if(now?.id!==m.id) return;   // utloggad eller utbytt under tiden
+  return now.url ||= URL.createObjectURL(toBlob(data, m.kind==="photo"?"image/jpeg":"video/mp4"));
+}
+let refreshing=false;
+async function refreshMedia(){
+  if(refreshing) return;
+  refreshing=true;
+  const steps=()=>S.ended+Object.values(S.media).map(m=>m.id).join();
+  try{
+    const before=steps(); await loadMedia();
+    if(steps()!==before && S.view==="media") render();
+    for(const s of PHOTO_STEPS){
+      if(S.view!=="media") break;
+      const url=await mediaFile(s.id), box=$("#th_"+s.id);
+      if(url && box && !box.querySelector("img")) box.innerHTML=`<img src="${url}" alt="">`;
+    }
+  }catch(e){}   // Listan visas ändå. Vid utloggning har sessionEnded redan sagt till.
+  finally{ refreshing=false; }
+}
+async function openMedia(id){
+  const step=MEDIA_STEPS.find(s=>s.id===id), mine=cam={step};
+  $("#app").insertAdjacentHTML("beforeend",`<div class="cam" id="cam">
+    <div class="view" id="cview"><div class="spin" style="margin-top:50%"></div><div class="ctop"><button onclick="closeCapture()">‹ Stäng</button><b>${step.t}</b></div></div>
+    <div class="sheet" id="csheet"><p id="cstat">Sparad ${new Date(S.media[id].created).toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"})}</p>
+    <div class="review"><button class="btn ghost" style="color:#fff;border-color:#fff" onclick="removeMedia()">Radera</button><button class="btn" onclick="retake()">Ta om</button></div></div></div>`);
+  try{
+    const url=await mediaFile(id);
+    if(cam!==mine) return;
+    if(!url){ closeCapture(); return render(); }
+    $("#cview .spin").outerHTML = step.kind==="photo" ? `<img src="${url}" alt="">` : `<video src="${url}" autoplay loop muted playsinline controls style="object-fit:contain;background:#000"></video>`;
+  }catch(e){ if(cam===mine){ closeCapture(); alert(errorText(e)); } }
+}
+// Kör ett anrop medan knapparna är låsta. Svarar undefined om det misslyckades eller om patienten har loggats ut.
+async function mediaCall(text,work){
+  const user=S.user, sheet=$("#csheet"), stat=$("#cstat"), before=stat.textContent;
+  sheet.inert=true; stat.textContent=text;
+  try{ const r=await work(); return token && S.user===user ? r : undefined; }
+  catch(e){
+    if(!token || S.user!==user) return;
+    stat.textContent=before;
+    alert(e.status===413 ? "Filen är för stor. Välj en kortare video eller en mindre bild." : e.status===400 ? "Filen gick inte att läsa. Ta om och försök igen."
+      : errorText(e)+" Ändringen är inte bekräftad.");
+  }finally{ sheet.inert=false; }
+}
+async function saveCapture(){
+  const c=cam, s=c.step;
+  if(c.blob.size>MAX_UPLOAD) return alert("Filen är för stor. Välj en kortare video.");
+  const item=await mediaCall("Laddar upp…", async()=>api("PUT",mediaUrl(s.id+"/"),await toBase64(c.blob),{file:c.type||"application/octet-stream"}));
+  if(!item) return;
+  forget(S.media[s.id]);
+  const open=cam===c;   // annars stängde patienten rutan medan filen laddades upp
+  S.media[s.id]=toMedia(item, open?c.url:undefined);
+  if(open){ c.url=null; closeCapture(); }
+  render();
+  const next=MEDIA_STEPS.find(x=>!S.media[x.id] && !x.optional);   // gå vidare till nästa steg som saknas
+  await new Promise(r=>setTimeout(r,50));   // hinner rita om, så att "Laddar upp…" inte syns bakom frågan
+  if(open && !cam && token && next && await demo.ask(`Sparat! Vill du fortsätta med ”${next.t}”?`)) openCapture(next.id);
+}
+async function removeMedia(){
+  const c=cam, id=c.step.id;
+  if(!await demo.ask("Vill du radera "+(c.step.kind==="photo"?"bilden":"klippet")+"? Det går inte att ångra.")) return;
+  if(!await mediaCall("Raderar…", async()=>{ await api("DELETE",mediaUrl(id+"/")); return true; })) return;
+  forget(S.media[id]); delete S.media[id];
+  if(cam===c) closeCapture();
+  render();
+}
+</script>
+<script>
+/* Påminnelser om dagboken och besök. Telefonen visar dem själv (ios/App/App/ReminderPlugin.swift), servern är inte inblandad.
+   Dagboken: varje dag får en egen notis, så att en dag som redan är loggad kan hoppas över.
+   De läggs in på nytt vid inloggning och när dagboken ändras. Öppnas appen inte på REMINDER_DAYS dagar tar de slut.
+   Besök: en notis kvällen före, för de tider som patienten har lagt in i appen. */
+const Reminder = Capacitor.Plugins.Reminder;
+const REMINDER_DAYS = 30;       // iPhone tillåter högst 64 väntande notiser per app
+let permission="prompt";        // iPhones tillstånd: prompt, granted eller denied
+const reminderOn = () => !!(S.reminder.on && S.consent && permission==="granted");
+
+function reminderTimes(now=new Date()){
+  const [h,m]=S.reminder.time.split(":").map(Number), logged=new Set(S.diary.map(e=>e.date)), times=[];
+  for(let i=0;i<REMINDER_DAYS;i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);
+    if(d>now && !logged.has(d.toLocaleDateString("sv-SE"))) times.push([d.getFullYear(),d.getMonth()+1,d.getDate(),h,m]);
+  }
+  return times;
+}
+// När nästa notis kommer. Utan det ser det ut som ett fel att dagen hoppas över när den redan är loggad.
+function nextReminder(){
+  const next=reminderTimes()[0];
+  if(!next) return "";
+  const [y,m,d]=next, now=new Date(), days=Math.round((new Date(y,m-1,d)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const day=days===0?"i dag":days===1?"i morgon":new Date(y,m-1,d).toLocaleDateString("sv-SE",{day:"numeric",month:"long"});
+  return `Nästa kommer ${day} kl. ${S.reminder.time}.${S.diary.some(e=>e.date===todayStr())?" Du har redan loggat i dag.":""}`;
+}
+const VISIT_HOUR = 18, MAX_VISITS = 30;   // klockslag dagen före besöket
+const visitReminderAt = b => { const d=new Date(b.ts); return new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,VISIT_HOUR); };
+const visitReminderLeft = b => visitReminderAt(b)>new Date();   // false när det är för sent att påminna
+const visitReminderOn = b => !!b.remind && permission==="granted" && visitReminderLeft(b);
+const visitTimes = () => S.bookings.filter(visitReminderOn).map(visitReminderAt).sort((a,b)=>a-b).slice(0,MAX_VISITS)
+  .map(d=>[d.getFullYear(),d.getMonth()+1,d.getDate(),VISIT_HOUR,0]);
+
+// Lägger in påminnelserna för den inloggade patienten. Svarar false om det misslyckades.
+async function syncReminders(){
+  const user=S.user, before=permission;
+  if(!user) return true;
+  try{
+    permission=(await Reminder.status()).permission;
+    if(S.user!==user) return true;   // utloggad under tiden, då ligger de gamla kvar
+    await Reminder.schedule({diary:reminderOn()?reminderTimes():[], visits:visitTimes()});
+  }catch(e){ return false; }
+  if(permission!==before && S.user===user && ["settings","visits","booked","diary"].includes(S.view)) render();
+  return true;
+}
+// iPhones egen fråga, som bara visas första gången
+async function askPermission(){
+  if(permission!=="granted") try{ permission=(await Reminder.ask()).permission; }catch(e){}
+}
+async function setReminder(change){
+  const user=S.user;
+  if(change.on) await askPermission();
+  if(S.user!==user) return;
+  Object.assign(S.reminder,change); store.set("reminder",S.reminder);
+  const ok=await syncReminders();
+  if(S.user!==user) return;
+  if("on" in change && S.view==="settings") render();   // inte när tiden ändras, då stängs klockan
+  else if($("#nextrem")) $("#nextrem").textContent=nextReminder();
+  if(!ok) alert("Påminnelsen kunde inte ändras. Försök igen.");
+}
+async function setVisitReminder(id,on){
+  const user=S.user;
+  if(on) await askPermission();
+  const b=S.bookings.find(x=>x.id===id);
+  if(S.user!==user || !b) return;
+  b.remind=on; storeRemind();
+  const ok=await syncReminders();
+  if(S.user!==user) return;
+  if(S.view==="visits") render();
+  if(!ok) alert("Påminnelsen kunde inte ändras. Försök igen.");
+}
+// Tillståndet kan ha ändrats i telefonens inställningar
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) syncReminders(); });
+
+// Visas när patienten vill ha en påminnelse men notiser är avstängda i telefonen
+const blockedNote = wanted => wanted && permission==="denied" ?
+  `<div class="note">Notiser är avstängda för LipedeME i telefonen. <button class="linkrow" onclick="Reminder.openSettings()">Öppna telefonens inställningar <span class="chev">›</span></button></div>` : "";
+const visitReminderRow = b => visitReminderLeft(b) ?
+  `<div class="sw" style="border:0"><div class="tx">Påminnelse<small>Notis dagen innan kl. ${VISIT_HOUR}</small></div><input type="checkbox" class="tgl" aria-label="Påminnelse om besöket" ${visitReminderOn(b)?"checked":""} onchange="this.disabled=true;setVisitReminder('${b.id}',this.checked)"></div>` : "";
+function reminderCard(){
+  const r=S.reminder;
+  return `<div class="card" id="reminders"><h3>Påminnelser</h3>
+      ${S.consent?`<div class="sw"><div class="tx">Påminn mig att logga dagboken<small>Varje dag kl. <input type="time" aria-label="Tid för påminnelsen" value="${esc(r.time)}" onchange="if(this.value) setReminder({time:this.value}); else this.value=S.reminder.time" style="border:1px solid var(--line);border-radius:6px;padding:2px 4px;font:inherit"></small></div><input type="checkbox" class="tgl" aria-label="Påminn mig att logga dagboken" ${reminderOn()?"checked":""} onchange="this.disabled=true;setReminder({on:this.checked})"></div>
+      ${reminderOn()?`<p class="small" id="nextrem" role="status" style="margin:4px 0 0">${esc(nextReminder())}</p>`:""}
+      ${blockedNote(r.on)}
+      <p class="small muted" style="margin-top:8px">Notisen nämner inte din hälsa, men appens namn syns. Har du redan loggat får du ingen påminnelse den dagen. Dagbokspåminnelserna slutar om du inte loggar in på ${REMINDER_DAYS} dagar.</p>`
+      :`<p class="small muted">Du kan få en daglig påminnelse när du har startat symtomdagboken.</p>`}
+      <p class="small muted" style="margin-top:8px">Påminnelser om besök slår du på och av under Besök.</p></div>`;
+}
+// Genvägen i dagboken, både för att slå på påminnelsen och för att ändra tiden
+const reminderTip = () => {
+  const [title,text]=reminderOn() ? ["Påminnelse varje dag kl. "+S.reminder.time,nextReminder()+" Tryck för att ändra."] : ["Vill du bli påmind?","Slå på en daglig påminnelse"];
+  return `<div class="card tap" style="margin-top:12px" onclick="openReminder()"><div class="ic" style="background:var(--accent-2)">🔔</div><div class="tx"><b>${esc(title)}</b><span>${esc(text)}</span></div><span class="chev">›</span></div>`;
+};
+function openReminder(){ go("settings"); $("#reminders").scrollIntoView({block:"center"}); }
+</script>
+<script>
+/* ============================================================
+   Tillstånd
+   ============================================================ */
+const newBooking = () => ({id:newId(), date:"", time:"", mode:"clinic", note:"", remind:true});
+const S = {
+  tab:"home", view:"home",
+  user:null,                              // {id, name, patient}
+  onb:null,                               // {done, privacyDate}
+  // Hälsodeklarationen finns på servern (server.js)
+  health:null,                            // senast inskickad {date, answers, flags, questions}
+  draft:null, h:{}, flags:null,           // utkast {id, revision, questions}, svaren och varningstecknen
+  dirty:false, saveError:"",
+  hs:0, hTried:false,
+  bookings:[],                            // besöken, från servern (server.js). remind finns bara i telefonen.
+  booking:newBooking(),                   // det patienten håller på att fylla i
+  // Dagboken och samtycket finns på servern (server.js)
+  consent:null, consentText:"", diary:[],  // consent = när samtycket lämnades
+  entry:null, range:30, pubFilter:"all",
+  ended:null,                             // när behandlingen avslutades
+  media:{},                               // steg -> {id, kind, size, created, link, url}. Filerna finns på servern (server.js), url bara i minnet.
+  reminder:{},                            // dagbokspåminnelsen {on, time} (reminders.js)
+};
+const $ = s => document.querySelector(s);
+// Det som än så länge bara sparas i telefonen
+function loadLocal(){
+  store.user=S.user.id;
+  S.onb=store.get("onb",null);
+  const remind=store.get("remind",[]); S.bookings.forEach(b=>b.remind=remind.includes(b.id));
+  localStorage.removeItem(store.key("bookings"));   // tidigare testversioner sparade besöken i telefonen
+  localStorage.removeItem(store.key("diary"));   // tidigare testversioner sparade dagbok och bilder i telefonen
+  indexedDB.databases?.().then(all=>all.forEach(d=>{ if(d.name.startsWith("lip_media_")) indexedDB.deleteDatabase(d.name); })).catch(()=>{});
+  S.reminder=store.get("reminder",{on:false, time:"20:00"});
+}
+function clearPerson(){
+  Object.values(S.media).forEach(m=>m.url&&URL.revokeObjectURL(m.url));
+  Object.assign(S,{user:null, onb:null, health:null, draft:null, h:{}, flags:null, dirty:false, saveError:"", hs:0, hTried:false,
+    consent:null, consentText:"", bookings:[], diary:[], entry:null, media:{}, ended:null, reminder:{}, booking:newBooking()});
+  store.user=""; $("#report").innerHTML="";
+}
+function _go(view, tab){ S.view=view; if(tab) S.tab=tab; render(); $("#main").scrollTop=0; }
+function go(v,t){
+  if(v==="__hprev"){
+    if(S.view==="healthSign") return _go("healthFlags",t);
+    if(S.view==="healthFlags"){ S.hs=HEALTH.length-1; return _go("health",t); }
+    S.hs=Math.max(0,S.hs-1); return _go("health",t);
+  }
+  return _go(v,t);
+}
+
+/* ============================================================
+   Ikoner och ramverk
+   ============================================================ */
+const IC = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  diary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+};
+function render(){
+  const onbViews=["onbWelcome","onbBankid","onbTooYoung","onbPrivacy"];
+  if(!token){ if(!["onbWelcome","onbBankid","onbTooYoung"].includes(S.view)) S.view="onbWelcome"; }
+  else if(!S.onb?.done) S.view="onbPrivacy";
+  const tabs=[["home","Hem",IC.home],["form","Formulär",IC.test],["diary","Dagbok",IC.diary],["learn","Kunskap",IC.book],["visits","Besök",IC.cal]];
+  $("#tabs").style.display = onbViews.includes(S.view)?"none":"";
+  $("#tabs").innerHTML = tabs.map(([k,l,i])=>`<button class="${S.tab===k?"on":""}" onclick="${k==="form"?"openHealth()":`go('${k}','${k}')`}">${i}${l}</button>`).join("");
+  const out=(VIEWS[S.view]||VIEWS.home)();
+  $("#hdr").innerHTML = out.header ?? `<span class="logo" style="flex:1"><b>LipedeME</b><span class="by"> – Estetikum</span></span>`;
+  $("#main").innerHTML = out.body;
+  out.after && out.after();
+}
+const backBtn = (to,tab,title) => `<button class="back" onclick="go('${to}'${tab?`,'${tab}'`:""})" aria-label="Tillbaka">‹</button><h1>${title||""}</h1>`;
+const mediaDone = () => MEDIA_STEPS.filter(s=>S.media[s.id]).length;
+const mediaRequired = () => MEDIA_STEPS.filter(s=>!s.optional);
+const mediaReqDone = () => mediaRequired().filter(s=>S.media[s.id]).length;
+const userName = () => S.user?.name || "";
+
+/* ============================================================
+   Vyer
+   ============================================================ */
+const VIEWS = {
+/* ---------------- Start: välkommen, BankID, integritet ---------------- */
+onbWelcome(){
+  return { header:`<span class="logo" style="flex:1"><b>LipedeME</b><span class="by"> – Estetikum</span></span>`, body:`<div class="onb">
+    <div class="hero" style="margin-top:10px"><h2>Välkommen till LipedeME</h2>
+      <p>Här kan du beskriva dina symtom, föra symtomdagbok, ta bilder inför din bedömning och boka tid hos en läkare.</p></div>
+    <div class="card"><ul class="list">
+      <li>Du loggar in säkert med BankID</li>
+      <li>Du behöver ha fyllt 18 år</li>
+      <li>Dina uppgifter krypteras och sparas inom EU</li>
+      <li>Det är alltid en läkare som gör bedömningen – inte appen</li></ul></div>
+    <div style="flex:1"></div>
+    ${lock.device?`<button class="btn" id="unlock" onclick="this.disabled=true;unlock()">Lås upp med ${esc(lock.name)}</button>`:""}
+    <button class="btn ${lock.device?"ghost":"bankid"}" onclick="go('onbBankid')">${lock.device?"Logga in på nytt":"Logga in"}</button>
+    <p class="small muted" style="text-align:center;margin-top:10px">Testversion: BankID är inte inkopplat än.</p></div>`};
+},
+onbBankid(){
+  return { header:backBtn("onbWelcome",null,"Testinloggning"), body:`
+    <p class="muted">Välj en påhittad patient. Här kommer BankID att öppnas i den färdiga appen.</p>
+    <div id="users"><div class="spin"></div></div>`, async after(){
+      let html;
+      try{ html=(await testUsers()).map(u=>`<button class="opt" onclick="pickUser('${esc(u.id)}')"><span class="dot"></span>${esc(u.name)}</button>`).join(""); }
+      catch(e){ html=`<div class="warnbox">${esc(errorText(e))}</div><button class="btn" onclick="render()">Försök igen</button>`; }
+      if(S.view==="onbBankid") $("#users").innerHTML=html;
+    } };
+},
+onbTooYoung(){
+  return { header:backBtn("onbWelcome",null,"Åldersgräns"), body:`
+    <div class="card"><h3>Appen är för dig som har fyllt 18 år</h3>
+      <p>Därför kan du inte logga in än. Inget konto har skapats.</p>
+      <p>Har du besvär? Prata gärna med en förälder eller någon annan vuxen du litar på. Du kan också kontakta din vårdcentral eller ringa 1177. Vid akuta besvär, ring 112.</p></div>
+    <button class="btn" onclick="go('onbWelcome')">Tillbaka</button>`};
+},
+onbPrivacy(){
+  const done=S.onb?.done;
+  return { header: done?backBtn("settings",null,"Integritetspolicy"):`<h1>Dina uppgifter</h1>`, body:`
+    ${done?"":`<p class="muted">Innan du börjar vill vi berätta hur vi hanterar dina uppgifter.</p>`}
+    <div class="card policy">${POLICY}</div>
+    ${done?"":`
+    <label class="chk"><input type="checkbox" id="c1" onchange="onbChk()"><span>Jag har läst informationen om hur mina uppgifter behandlas.</span></label>
+    ${S.consent?"":`<label class="chk"><input type="checkbox" id="c2"><span><b>Symtomdagbok (frivilligt).</b> ${esc(S.consentText)}</span></label>`}
+    <button class="btn" id="obtn" disabled onclick="finishOnb()">Fortsätt</button>`}
+  `};
+},
+
+/* ---------------- Hem ---------------- */
+home(){
+  const md=mediaReqDone(), mr=mediaRequired().length, next=S.bookings.filter(b=>b.ts>Date.now()-3600e3).sort((a,b)=>a.ts-b.ts)[0];
+  const loggedToday=S.diary.some(e=>e.date===todayStr());
+  return { header:`<span class="logo" style="flex:1"><b>LipedeME</b><span class="by"> – Estetikum</span></span><button class="hdr-btn" onclick="go('settings')" aria-label="Inställningar">⚙︎</button>`, body:`
+    <p class="muted" style="margin:0 0 6px">Hej ${esc(userName().split(" ")[0])}!</p>
+    ${next?`<div class="card tap" onclick="go('visits','visits')"><div class="ic" style="background:var(--ok-2)">📅</div><div class="tx"><b>Ditt nästa besök</b><span>${esc(fmtDate(next))}</span></div><span class="chev">›</span></div>`:
+    `<div class="hero"><h2>Har du ont i benen och svårt att bli av med fettet?</h2>
+      <p>Det kan bero på lipödem – en sjukdom i underhudsfettet som ofta förväxlas med övervikt. Beskriv dina besvär så bedömer en läkare på Estetikum dem.</p></div>`}
+    <div class="card"><h3>Din väg till en bedömning</h3>
+      <div class="path">
+        <div class="st ${hState()==="ok"?"done":""}" onclick="openHealth()"><div class="nr">${hState()==="ok"?"✓":"1"}</div><div style="flex:1"><b>Fyll i hälsodeklarationen</b><span>${hStatusText()}</span></div><span class="chev">›</span></div>
+        <div class="st ${md>=mr?"done":""}" onclick="go('media','home')"><div class="nr">${md>=mr?"✓":"2"}</div><div style="flex:1"><b>Ta bilder och korta videoklipp</b><span>${md}/${mr} klara · guidade steg med mallar</span></div><span class="chev">›</span></div>
+        <div class="st ${next?"done":""}" onclick="go(${next?"'visits','visits'":"'book','visits'"})"><div class="nr">${next?"✓":"3"}</div><div style="flex:1"><b>Boka konsultation</b><span>${next?esc(fmtDate(next)):"Du bokar på Bokadirekt"}</span></div><span class="chev">›</span></div>
+      </div></div>
+    <div class="card tap" onclick="${loggedToday?"go('diary','diary')":"openEntry()"}"><div class="ic" style="background:var(--accent-2)">📈</div><div class="tx"><b>${loggedToday?"Din symtomdagbok":"Hur mår du idag?"}</b><span>${loggedToday?"Du har loggat idag – se dina grafer":"Logga symtom, kompression och mått"}</span></div><span class="chev">›</span></div>
+    ${lock.available&&!lock.device&&S.user?.strong?`<div class="card tap" onclick="enableLock()"><div class="ic" style="background:var(--ok-2)">🔒</div><div class="tx"><b>Slå på ${esc(lock.name)}</b><span>Så slipper du logga in med BankID varje gång</span></div><span class="chev">›</span></div>`:""}
+    <div class="card tap" onclick="go('learn','learn')"><div class="ic" style="background:var(--brand-2)">📖</div><div class="tx"><b>Lär dig om lipödem</b><span>Symtom, behandling och den senaste forskningen</span></div><span class="chev">›</span></div>
+    <p class="small muted" style="margin-top:16px">Appen samlar in dina uppgifter men gör ingen bedömning av dem. Det gör läkaren.</p>
+  `};
+},
+
+/* ---------------- Hälsodeklaration ---------------- */
+healthIntro(){
+  return { header:backBtn("home","home","Hälsodeklaration"), body:`
+    <h2>Din hälsodeklaration</h2>
+    <p class="muted">Frågor om dina besvär, din hälsa, dina läkemedel, tidigare operationer och levnadsvanor. Läkaren behöver uppgifterna för att kunna bedöma om behandling är lämplig och säker för dig.</p>
+    <div class="card"><ul class="list">
+      <li>Korta avsnitt · cirka 15 minuter</li>
+      <li>Dina svar sparas medan du fyller i, så du kan fortsätta senare</li>
+      <li>Du granskar svaren innan du skickar in dem</li>
+      <li>Uppgifterna omfattas av sekretess och förs in i din journal</li></ul></div>
+    <div class="note">Ha gärna namn och dos på dina läkemedel till hands.</div>
+    <button class="btn" id="hstart" onclick="hStart()">${S.draft?"Fortsätt där du var":"Börja"}</button>
+  `};
+},
+health(){
+  if(!S.draft) return VIEWS.healthIntro();
+  useForm(S.draft.questions);
+  const sec=HEALTH[S.hs], qs=sec.q.filter(q=>hVisible(q,S.h));
+  return { header:backBtn(S.hs?"__hprev":"healthIntro","form",""), body:`
+    <div class="secnav">${HEALTH.map((x,i)=>`<i class="${i===S.hs?"cur":i<S.hs?"on":""}"></i>`).join("")}</div>
+    <div class="qnum">Avsnitt ${S.hs+1} av ${HEALTH.length}</div>
+    <h2 style="font-size:22px;margin:4px 0 6px">${esc(sec.title)}</h2>
+    ${sec.intro?`<p class="qhelp">${esc(sec.intro)}</p>`:`<div style="height:6px"></div>`}
+    ${qs.map(hQ).join("")}
+    <button class="btn" onclick="hNext()">Nästa</button>
+    <p class="small muted" id="saved" role="status" style="text-align:center">${esc(saveStatus())}</p>
+  `};
+},
+healthFlags(){
+  if(!S.draft) return VIEWS.healthIntro();
+  useForm(S.draft.questions);
+  const fl=S.flags||[];
+  return { header:backBtn("__hprev","form",""), body:`
+    <div class="qnum">Viktigt · sista frågan</div>
+    <h2 style="font-size:22px;margin:4px 0 6px">Har du något av följande just nu?</h2>
+    <p class="qhelp">Markera allt som stämmer. Lämna tomt om inget stämmer.</p>
+    ${RED_FLAGS.map((f,i)=>`<button class="opt check ${fl.includes(i)?"sel":""}" aria-pressed="${fl.includes(i)}" onclick="toggleFlag(${i})"><span class="dot"></span>${esc(f)}</button>`).join("")}
+    ${fl.length?URGENT:""}
+    <button class="btn" onclick="hReview()">Granska svaren</button>
+    <p class="small muted" id="saved" role="status" style="text-align:center">${esc(saveStatus())}</p>`};
+},
+healthSign(){
+  if(!S.draft) return VIEWS.healthIntro();
+  useForm(S.draft.questions);
+  const miss=hMissing(S.h);
+  return { header:backBtn("__hprev","form","Granska och skicka in"), body:`
+    ${S.flags?.length?URGENT:""}
+    ${miss.length?`<div class="warnbox"><b>${miss.length} ${miss.length===1?"fråga":"frågor"} saknar svar</b><ul style="margin:8px 0 0;padding-left:18px">${miss.map(q=>`<li><a href="#" style="color:inherit" onclick="hJump('${q.id}');return false">${esc(q.text)}</a></li>`).join("")}</ul></div>`:""}
+    <p class="muted">Kontrollera att uppgifterna stämmer. Tryck på ett avsnitt för att se dina svar.</p>
+    ${hSummary(S.h, true)}
+    <label class="chk"><input type="checkbox" id="hc" onchange="$('#hbtn').disabled=!this.checked||${miss.length>0}"><span>Jag intygar att uppgifterna är riktiga och fullständiga. Jag lovar att meddela Estetikum om något ändras före en behandling.</span></label>
+    <button class="btn" id="hbtn" disabled onclick="hSign()">Skicka in</button>
+    <p class="small muted" style="text-align:center">Testversion: underskrift med BankID läggs till senare. När du har skickat in går svaren inte att ändra, men du kan skicka in en ny hälsodeklaration.</p>
+  `};
+},
+healthSigning(){
+  return { header:`<h1>Skickar in</h1>`, body:`
+    <div style="text-align:center;padding:50px 10px"><div class="spin" style="width:44px;height:44px;border-width:4px"></div>
+    <h3 style="margin-top:20px">Skickar in hälsodeklarationen…</h3></div>` };
+},
+healthDone(){
+  const h=S.health; if(!h) return VIEWS.healthIntro();
+  useForm(h.questions);
+  const booked=S.bookings.some(b=>b.ts>Date.now()-3600e3), old=hState()==="old", md=mediaReqDone(), mr=mediaRequired().length;
+  return { header:backBtn("home","home","Hälsodeklaration"), body:`
+    ${h.flags?.length?URGENT:""}
+    ${old?`<div class="warnbox"><b>Dags att uppdatera.</b> Din hälsodeklaration är äldre än ${Math.round(HEALTH_VALID_DAYS/30)} månader. Gå igenom svaren och skicka in igen.</div>`:""}
+    <div class="card"><div class="qnum">Inskickad ${new Date(h.date).toLocaleDateString("sv-SE",{day:"numeric",month:"long",year:"numeric"})}</div>
+      <h2 style="font-size:22px;margin-top:6px">${old?"Din hälsodeklaration":"Tack! Din hälsodeklaration är inskickad"}</h2>
+      <p class="muted">Läkaren går igenom den inför din konsultation. Har något ändrats, t.ex. nya läkemedel eller en operation, uppdaterar du den här.</p></div>
+    <div class="card" style="background:var(--brand);color:#fff"><h3 style="color:#fff">Nästa steg</h3>
+      <div class="path" style="color:#fff">
+        <div class="st ${md>=mr?"done":""}" style="border-color:rgba(255,255,255,.2)" onclick="go('media','home')"><div class="nr">${md>=mr?"✓":"1"}</div><div style="flex:1"><b>Ta bilder och videoklipp</b><span style="color:#f3e2d2">${md}/${mr} klara</span></div><span class="chev" style="color:#f3e2d2">›</span></div>
+        <div class="st ${booked?"done":""}" style="border-color:rgba(255,255,255,.2)" onclick="go('${booked?"visits":"book"}','visits')"><div class="nr">${booked?"✓":"2"}</div><div style="flex:1"><b>Boka konsultation</b><span style="color:#f3e2d2">${booked?"Tid inlagd":"Du bokar på Bokadirekt"}</span></div><span class="chev" style="color:#f3e2d2">›</span></div>
+      </div></div>
+    <h3 style="margin:18px 0 8px">Dina svar</h3>
+    ${hSummary(h.answers)}
+    <details class="acc"><summary>Vad kännetecknar lipödem?</summary><div class="body"><p class="small muted">Allmän information – samma för alla.</p><ul>${TYPICAL_SIGNS.map(x=>`<li>${x}</li>`).join("")}</ul></div></details>
+    <button class="btn ghost" onclick="hStart(this)">Uppdatera hälsodeklarationen</button>
+  `};
+},
+
+/* ---------------- Bilder och video ---------------- */
+media(){
+  const row=s=>{ const m=S.media[s.id];
+    const th = m ? (m.kind==="photo"?(m.url?`<img src="${m.url}" alt="">`:""):`<span class="play" style="color:var(--brand);text-shadow:none">▶</span>`) : silSVG(s.sil,{mirror:s.mirror});
+    return `<button class="mrow" onclick="${m?"openMedia":"openCapture"}('${s.id}')"><div class="thumb" id="th_${s.id}">${th}</div><div class="tx"><b>${s.t}</b><span>${m?fmtSize(m.size)+" · "+new Date(m.created).toLocaleDateString("sv-SE",{day:"numeric",month:"short"}):s.optional?"Om du har besvär i armarna":s.kind==="video"?"Videoklipp, max 15 s":"Foto"}</span></div>
+      <span class="stt ${m?"ok":s.optional?"optional":"no"}">${m?"Klar":s.optional?"Valfri":"Saknas"}</span></button>`; };
+  const first=!mediaDone();
+  return { header:backBtn("home","home","Bilder och video"), body:`
+    ${S.ended?`<div class="note">Din behandling avslutades ${new Date(S.ended).toLocaleDateString("sv-SE",{day:"numeric",month:"long",year:"numeric"})}. Du behöver bara ta nya bilder om kliniken ber om det.</div>`:""}
+    <p class="muted">Bilderna hjälper läkaren att förbereda sig inför din konsultation. Följ stegen så blir bilderna jämförbara.</p>
+    <details class="acc" ${first?"open":""}><summary>Innan du börjar</summary><div class="body"><ul>
+      <li><b>Klädsel:</b> mörka, enfärgade och åtsittande underkläder eller bikini. Ta av kompressionsplagg minst 1 timme innan.</li>
+      <li><b>Ljus och bakgrund:</b> stå framför en ljus, slät och enfärgad vägg i jämnt ljus. Undvik motljus från fönster.</li>
+      <li><b>Avstånd:</b> ställ mobilen i midjehöjd cirka 2 meter bort och håll den helt rak. Be någon hjälpa dig eller använd självutlösaren.</li></ul></div></details>
+    <h3 style="margin:16px 0 8px">Foton <span class="muted small" style="font-weight:400">· ${PHOTO_STEPS.filter(s=>S.media[s.id]).length} av ${PHOTO_STEPS.length}</span></h3>
+    ${PHOTO_STEPS.map(row).join("")}
+    <h3 style="margin:16px 0 8px">Korta videoklipp <span class="muted small" style="font-weight:400">· ${VIDEO_STEPS.filter(s=>S.media[s.id]).length} av ${VIDEO_STEPS.length}</span></h3>
+    ${VIDEO_STEPS.map(row).join("")}
+    <div class="note">🔒 Bilder och video sparas krypterat på servrar inom EU, utan platsdata och ljud. Bara du och de som vårdar dig kan se dem. De raderas från appens server ${RETENTION_DAYS} dagar efter att din behandling är avslutad, när en kopia finns i din journal.</div>
+    ${mediaReqDone()>=mediaRequired().length?`<button class="btn" onclick="go('${S.bookings.some(b=>b.ts>Date.now()-3600e3)?"visits":"book"}','visits')">Klart – ${S.bookings.some(b=>b.ts>Date.now()-3600e3)?"till mina besök":"boka konsultation"}</button>`:""}
+  `, after:refreshMedia};
+},
+
+/* ---------------- Dagbok ---------------- */
+diary(){
+  if(!S.consent) return { header:`<h1>Symtomdagbok</h1>`, body:`
+    <div class="empty" style="padding-top:20px"><div style="font-size:40px">📈</div><h3 style="color:var(--ink)">Dagboken kräver ditt samtycke</h3>
+    <p>I symtomdagboken kan du följa hur du mår över tid.</p></div>
+    <div class="card"><p style="margin:0">${esc(S.consentText)}</p></div>
+    <button class="btn" onclick="giveDiaryConsent()">Jag samtycker – starta dagboken</button>
+    <button class="btn ghost" onclick="go('onbPrivacyRead')">Läs integritetspolicyn</button>`};
+  const all=sortedDiary(), hasToday=all.some(e=>e.date===todayStr());
+  if(!all.length) return { header:`<h1>Symtomdagbok</h1>`, body:`
+    <div class="empty" style="padding-top:20px"><div style="font-size:40px">📈</div>
+      <h3 style="color:var(--ink)">Följ dina symtom över tid</h3>
+      <p>Logga smärta, tryckömhet, tyngdkänsla, svullnad, kompression och mått. Det tar under en minut. Efter några veckor ser du mönster, och läkaren får ett bra underlag.</p></div>
+    <button class="btn" onclick="openEntry()">Logga dagens symtom</button>${reminderTip()}`};
+  const list=inRange(all,S.range), st=stats(list), m=measureChange(list);
+  return { header:`<h1>Symtomdagbok</h1>`, body:`
+    <button class="btn" onclick="openEntry()">${hasToday?"Ändra dagens logg":"Logga dagens symtom"}</button>${reminderTip()}
+    <div class="seg" style="margin-top:14px">${[[7,"7 dagar"],[30,"30 dagar"],[90,"90 dagar"]].map(([k,l])=>`<button class="${S.range===k?"on":""}" onclick="S.range=${k};render()">${l}</button>`).join("")}</div>
+    ${list.length?`
+    <div class="grid2">${SYMPTOMS.map(([k,l])=>`<div class="stat"><small>${l}, snitt</small><b>${st[k]}</b> <small style="display:inline">av 10</small></div>`).join("")}</div>
+    <div class="card" style="margin-top:12px"><h3>Så har du mått</h3>${chartSVG(list,S.range)}${chartLegend()}</div>
+    <div class="grid3">
+      <div class="stat"><small>Kompression</small><b>${st.compPct}%</b><small>av dagarna</small></div>
+      <div class="stat"><small>Lymfdränage</small><b>${st.mldDays}</b><small>tillfällen</small></div>
+      <div class="stat"><small>Rörelse</small><b>${st.move}</b><small>min/dag</small></div>
+    </div>
+    ${m.length?`<div class="card" style="margin-top:12px"><h3>Mått</h3>${m.map(x=>`<div class="row"><span>${x.label}</span><b>${x.last} ${x.unit} <small class="muted" style="font-weight:400">(${sgn(x.diff)} sedan ${x.firstDate})</small></b></div>`).join("")}</div>`:""}
+    `:`<p class="muted">Inga loggar under perioden.</p>`}
+    <div class="card" style="margin-top:12px;background:var(--brand);color:#fff">
+      <h3 style="color:#fff">Rapport till läkaren</h3>
+      <p style="color:#f6e9dc;font-size:14px">Samla loggar, grafer, mått och dina formulärsvar i en PDF.</p>
+      <button class="btn light" onclick="makeReport()">Skapa PDF-rapport</button>
+    </div>
+    <h3 style="margin:18px 0 10px">Dina loggar</h3>
+    ${[...all].reverse().slice(0,30).map(e=>{const d=new Date(e.date+"T12:00");return `
+      <div class="entry" onclick="openEntry('${e.date}')">
+        <div class="dt"><b>${d.getDate()}</b><small>${d.toLocaleDateString("sv-SE",{month:"short"})}</small></div>
+        <div class="vals">Smärta <b>${e.pain}</b> · Ömhet <b>${e.tender??"–"}</b> · Tyngd <b>${e.heavy}</b> · Svullnad <b>${e.swell}</b><br>${e.comp?"Kompression ✓":"Ingen kompression"}${e.mld?" · Lymfdränage ✓":""}${e.move?` · ${e.move} min`:""}${MEASURES.some(([k])=>e[k]!=null)?" · 📏":""}${e.note?" · 📝":""}</div>
+        <span class="chev">›</span></div>`}).join("")}
+  `};
+},
+diaryEntry(){
+  const e=S.entry, d=new Date(e.date+"T12:00");
+  const lohi={pain:["Ingen","Värsta tänkbara"],tender:["Ingen","Mycket öm"],heavy:["Ingen","Mycket kraftig"],swell:["Ingen","Mycket kraftig"]};
+  const rng=(k,label)=>`<div class="rng"><div class="lab">${label}<b id="v_${k}">${e[k]}</b></div>
+    <input type="range" min="1" max="10" value="${e[k]}" oninput="S.entry.${k}=+this.value;document.getElementById('v_${k}').textContent=this.value" aria-label="${label}">
+    <div class="ends"><span>1 · ${lohi[k][0]}</span><span>10 · ${lohi[k][1]}</span></div></div>`;
+  const tog=(k,opts)=>`<div class="tog">${opts.map(([l,v])=>`<button class="${e[k]===v?"on":""}" onclick="S.entry.${k}=${JSON.stringify(v)};render()">${l}</button>`).join("")}</div>`;
+  const hasMeas=MEASURES.some(([k])=>e[k]!=null);
+  const exists=S.diary.some(x=>x.date===e.date);
+  return { header:backBtn("diary","diary",d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})), body:`
+    <div class="card">
+      ${SYMPTOMS.map(([k,l])=>rng(k,l==="Tyngdkänsla"?"Tyngdkänsla i benen":l)).join("")}
+      <label class="f" style="margin-top:0">Nya blåmärken</label>
+      ${tog("bruise",[["Inga",0],["Några",1],["Många",2]])}
+    </div>
+    <div class="card">
+      <label class="f" style="margin-top:0">Har du använt kompression idag?</label>
+      ${tog("comp",[["Ja",true],["Nej",false]])}
+      <label class="f">Har du fått lymfdränage idag?</label>
+      ${tog("mld",[["Ja",true],["Nej",false]])}
+      <label class="f" for="i_move">Rörelse idag <span class="muted" style="font-weight:400">(minuter)</span></label>
+      <input class="f" id="i_move" inputmode="numeric" value="${e.move??""}" oninput="S.entry.move=toNumber(this.value)">
+    </div>
+    <details class="card meas" ${hasMeas?"open":""}><summary>📏 Kroppsmått <span class="muted small" style="font-weight:400">(valfritt, t.ex. en gång i veckan) ›</span></summary>
+      <div class="grid2" style="margin-top:6px">${MEASURES.map(([k,l,u])=>`<div><label class="f" for="i_${k}">${l} <span class="muted" style="font-weight:400">(${u})</span></label><input class="f" id="i_${k}" inputmode="decimal" value="${e[k]??""}" oninput="S.entry.${k}=toNumber(this.value)"></div>`).join("")}</div>
+      <p class="small muted" style="margin-top:10px">Mät på morgonen, på samma ställe varje gång: ankel strax ovanför ankelknölen, vad på bredaste stället, knä mitt över knäskålen, lår 15 cm ovanför knät, stuss på bredaste stället, midja vid naveln och överarm mitt emellan axel och armbåge.</p>
+    </details>
+    <label class="f" for="i_note">Anteckning</label>
+    <textarea class="f" id="i_note" rows="3" maxlength="2000" placeholder="T.ex. varmt väder, lång dag på jobbet, mens…" oninput="S.entry.note=this.value">${esc(e.note||"")}</textarea>
+    <div class="spacer"></div><div class="spacer"></div>
+    <button class="btn" onclick="saveEntry()">Spara</button>
+    ${exists?`<button class="btn ghost" onclick="deleteEntry()">Ta bort loggen</button>`:""}
+  `};
+},
+
+/* ---------------- Kunskap ---------------- */
+learn(){
+  return { header:`<h1>Kunskap om lipödem</h1>`, body:`
+    <div class="card tap" onclick="go('research','learn')"><div class="ic" style="background:var(--accent-2)">🔬</div><div class="tx"><b>Senaste forskningen</b><span>Nya studier hämtas direkt från PubMed</span></div><span class="chev">›</span></div>
+    ${ARTICLES.map(a=>`<details class="acc"><summary>${esc(a.t)}</summary><div class="body">${a.b}</div></details>`).join("")}
+    <p class="small muted" style="margin-top:14px">Texterna bygger på <a href="https://register.awmf.org/de/leitlinien/detail/037-012" target="_blank" rel="noopener noreferrer">den tyska S2k-riktlinjen för lipödem</a> (AWMF, 2024) och <a href="https://pubmed.ncbi.nlm.nih.gov/34049453/" target="_blank" rel="noopener noreferrer">den amerikanska vårdstandarden</a> (Herbst m.fl., <i>Phlebology</i> 2021). <b>Innehållet ska granskas och godkännas av ansvarig läkare innan appen lanseras.</b></p>
+  `};
+},
+research(){
+  const f=[["all","Alla"],["review","Översiktsartiklar"],["surgery","Kirurgi"],["conservative","Konservativ behandling"],["diagnosis","Diagnostik"]];
+  return { header:backBtn("learn","learn","Senaste forskningen"), body:`
+    <p class="small muted">Den senaste forskningen om lipödem, hämtad direkt från PubMed (USA:s nationella medicinska databas) varje gång du öppnar sidan. Artiklarna är på engelska.</p>
+    <div class="seg">${f.map(([k,l])=>`<button class="${S.pubFilter===k?"on":""}" onclick="S.pubFilter='${k}';render()">${l}</button>`).join("")}</div>
+    <div id="pub"><div class="spin"></div></div>
+    <div class="note">Detta är vetenskapliga artiklar och inte personliga råd. Prata med din läkare innan du ändrar din behandling.</div>
+  `, after:loadPubmed};
+},
+
+/* ---------------- Bokning ---------------- */
+book(){
+  const b=S.booking;
+  return { header:backBtn(S.tab==="visits"?"visits":"home",null,"Boka konsultation"), body:`
+    <div class="card">
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+        <div class="avatar" style="width:52px;height:52px;font-size:20px;margin:0;color:#fff;flex:none">E</div>
+        <div><b>${BOOKING.service}</b><br><span class="small muted">Estetikum, ${BOOKING.address}</span></div>
+      </div>
+      <p class="small muted" style="margin:0 0 14px">Du väljer tid på klinikens sida på Bokadirekt. Välj tjänsten ovan i listan.</p>
+      <a class="btn" href="${BOOKING.url}" target="_blank" rel="noopener noreferrer">Boka tid på Bokadirekt ↗</a>
+      <p class="small muted" style="margin:12px 0 0">Bokadirekt är en egen tjänst. Appen skickar inga uppgifter om dig dit.</p>
+    </div>
+    <div class="card"><h3>Har du bokat?</h3>
+      <p class="small muted">Lägg in tiden här, så ser läkaren den tillsammans med ditt underlag.</p>
+      <button class="btn ghost" onclick="go('bookDetails')">Lägg in min tid</button></div>
+  `};
+},
+bookDetails(){
+  const b=S.booking, md=mediaDone(), shared="delas med dem som vårdar dig";
+  return { header:backBtn("book",null,"Lägg in din tid"), body:`
+    <label class="f" for="bd">Datum</label><input class="f" type="date" id="bd" min="${todayStr()}" value="${esc(b.date)}" oninput="S.booking.date=this.value;chk()">
+    <label class="f" for="bt">Tid</label><input class="f" type="time" id="bt" value="${esc(b.time)}" oninput="S.booking.time=this.value;chk()">
+    <label class="f">Typ av besök</label>
+    ${[["clinic","På kliniken"],["video","Video"]].map(([k,l])=>`<button class="opt ${b.mode===k?"sel":""}" onclick="S.booking.mode='${k}';render()"><span class="dot"></span>${l}</button>`).join("")}
+    <label class="f" for="m">Vill du berätta något till läkaren? (valfritt)</label><textarea class="f" id="m" rows="3" maxlength="2000" oninput="S.booking.note=this.value">${esc(b.note)}</textarea>
+    <div class="card" style="margin-top:14px"><h3>Det här ser läkaren</h3>
+      ${S.health?`<div class="sw"><div class="tx">Hälsodeklaration<small>Inskickad ${new Date(S.health.date).toLocaleDateString("sv-SE")} · ${shared}</small></div></div>`:`<div class="sw"><div class="tx">Hälsodeklaration<small>Inte inskickad – <a href="#" onclick="openHealth();return false">fyll i nu</a> eller senare</small></div></div>`}
+      ${md?`<div class="sw"><div class="tx">Bilder och video<small>${md} av ${MEDIA_STEPS.length} klara · ${shared}</small></div></div>`:`<div class="sw"><div class="tx">Bilder och video<small>Inga än – <a href="#" onclick="go('media','home');return false">ta bilder</a></small></div></div>`}
+      ${S.diary.length&&S.consent?`<div class="sw"><div class="tx">Symtomdagbok<small>${S.diary.length} loggade dagar · ${shared}</small></div></div>`:""}
+    </div>
+    <div class="sw" style="border:0"><div class="tx">Påminnelse<small>Notis i mobilen dagen innan kl. ${VISIT_HOUR}</small></div><input type="checkbox" class="tgl" ${b.remind?"checked":""} onchange="S.booking.remind=this.checked"></div>
+    <p class="small muted">Tiden och ditt meddelande skickas till Estetikum och kan läsas av dem som vårdar dig.</p>
+    <button class="btn" id="cbtn" onclick="confirmBooking()">Spara och skicka</button>
+  `, after:chk};
+},
+booked(){
+  const b=S.bookings.find(x=>x.id===S.bookedId), md=mediaReqDone(), mr=mediaRequired().length;
+  return { header:`<h1></h1>`, body:`
+    <div style="text-align:center;padding:30px 0 10px">
+      <div class="avatar" style="background:var(--ok);color:#fff">✓</div>
+      <h2>Din tid är sparad</h2>
+      <p class="muted">${esc(fmtDate(b))}<br>${isVideo(b)?"Videokonsultation":"Konsultation på kliniken"}, Estetikum</p>
+    </div>
+    ${hState()!=="ok"?`<div class="card tap" onclick="openHealth()"><div class="ic" style="background:var(--accent-2)">🩺</div><div class="tx"><b>Fyll i hälsodeklarationen</b><span>Behövs före konsultationen · cirka 15 minuter</span></div><span class="chev">›</span></div>`:""}
+    ${md<mr?`<div class="card tap" onclick="go('media','home')"><div class="ic" style="background:var(--accent-2)">📷</div><div class="tx"><b>Ta bilder före besöket</b><span>${md}/${mr} klara – då kan läkaren förbereda sig bättre</span></div><span class="chev">›</span></div>`:""}
+    <div class="card"><ul class="list">
+      ${visitReminderOn(b)?`<li>Du får en påminnelse i mobilen dagen innan kl. ${VISIT_HOUR}</li>`:b.remind&&!visitReminderLeft(b)?`<li>Besöket är så snart att du inte får någon påminnelse</li>`:""}
+      ${isVideo(b)?`<li>Kliniken berättar hur du ansluter. Samtalet sker inte i den här appen</li><li>Sitt i ett lugnt rum med bra ljus</li>`:`<li>Adress: ${BOOKING.address}</li>`}
+      <li>Ska du ändra eller avboka gör du det på Bokadirekt. Ta sedan bort tiden i appen, så att du inte får fel påminnelse</li></ul></div>
+    ${blockedNote(b.remind&&visitReminderLeft(b))}
+    <button class="btn" onclick="go('visits','visits')">Till mina besök</button>
+  `};
+},
+visits(){
+  const past=b=>b.ts<Date.now()-3600e3;
+  const list=[...S.bookings].sort((a,b)=>past(a)-past(b) || (past(a)?b.ts-a.ts:a.ts-b.ts));   // kommande först
+  return { header:`<h1>Mina besök</h1>`, body:`
+    ${list.length?list.map(b=>`
+      <div class="card">
+        <span class="badge">${past(b)?"Tidigare":"Bokad"}</span>
+        <h3 style="margin-top:10px">${isVideo(b)?"Videokonsultation":"Konsultation"}, lipödem</h3>
+        <p class="muted small">${esc(fmtDate(b))}${isVideo(b)?"":" · "+BOOKING.address}</p>
+        ${b.note?`<p class="small" style="margin:0 0 10px">Ditt meddelande: ${esc(b.note)}</p>`:""}
+        ${past(b)?"":`
+        <p class="small" style="margin:0 0 10px">${[S.health?"🩺 Hälsodeklaration":"",mediaDone()?"📷 Bilder och video":"",S.consent&&S.diary.length?"📈 Dagbok":""].filter(Boolean).join(" · ")||"Inget underlag skickat än"}</p>
+        ${hState()!=="ok"?`<div class="note" style="margin-top:0">🩺 Du har inte skickat in din hälsodeklaration. <a href="#" style="color:inherit;font-weight:600" onclick="openHealth();return false">Fyll i den nu</a></div>`:""}
+        ${isVideo(b)?`<p class="small" style="margin:0 0 10px">🎥 Kliniken berättar hur du ansluter. Samtalet sker inte i den här appen.</p>`:""}
+        ${visitReminderRow(b)}
+        <a class="btn ghost" href="${BOOKING.url}" target="_blank" rel="noopener noreferrer">Ändra eller avboka tiden ↗</a>
+        ${b.ts>Date.now()?`<button class="linkrow danger" style="border:0" onclick="cancelBooking('${b.id}')">Ta bort ur appen</button>`:""}`}
+      </div>`).join("")
+    :`<div class="empty"><div style="font-size:40px">📅</div><p>Du har inte lagt in något besök.</p></div>`}
+    ${blockedNote(list.some(b=>b.remind&&visitReminderLeft(b)))}
+    <button class="btn ${list.length?"ghost":""}" onclick="go('book')">${list.length?"Boka eller lägg in ny tid":"Boka konsultation"}</button>
+  `};
+},
+
+/* ---------------- Inställningar ---------------- */
+settings(){
+  return { header:backBtn("home","home","Inställningar"), body:`
+    <div class="card"><h3>Konto</h3>
+      <div class="row"><span>Namn</span><b>${esc(userName())}</b></div>
+      <div class="row"><span>Inloggad med</span><b>${S.user?.strong?"Testinloggning":esc(lock.name)}</b></div>
+      ${lock.available?`<div class="sw"><div class="tx">Lås upp med ${esc(lock.name)}<small>I stället för BankID varje gång</small></div><input type="checkbox" class="tgl" aria-label="Lås upp med ${esc(lock.name)}" ${lock.device?"checked":""} onchange="this.disabled=true;this.checked?enableLock():disableLock()"></div>`
+        :`<p class="small muted">Slå på en kod i telefonens inställningar för att kunna låsa upp appen med Face ID.</p>`}</div>
+    <div class="card"><h3>Samtycken</h3>
+      <div class="sw"><div class="tx">Symtomdagbok<small>${S.consent?"Samtycke lämnat "+new Date(S.consent).toLocaleDateString("sv-SE"):"Inget samtycke"}</small></div><input type="checkbox" class="tgl" aria-label="Samtycke till symtomdagbok" ${S.consent?"checked":""} onchange="this.checked?giveDiaryConsent():withdrawDiaryConsent()"></div>
+      ${!S.consent&&S.diary.length?`<button class="linkrow danger" onclick="removeDiary()">Radera dina ${S.diary.length} sparade loggar <span class="chev">›</span></button>`:""}
+      <p class="small muted" style="margin-top:8px">Formulär, bilder och bokningar behandlas för din vård (hälso- och sjukvård enligt GDPR art. 9.2 h och patientdatalagen) och kräver inget separat samtycke.</p></div>
+    ${reminderCard()}
+    <div class="card"><h3>Integritet</h3>
+      <button class="linkrow" onclick="go('onbPrivacyRead')">Läs integritetspolicyn <span class="chev">›</span></button>
+      <button class="linkrow" onclick="exportData()">Ladda ner mina uppgifter <span class="chev">›</span></button>
+      <button class="linkrow danger" onclick="deleteAll()">Radera uppgifterna i telefonen <span class="chev">›</span></button>
+      <button class="linkrow danger" onclick="go('closeAccount')">Radera mitt konto <span class="chev">›</span></button></div>
+    <button class="btn ghost" onclick="logout()">Logga ut</button>
+  `};
+},
+onbPrivacyRead(){ return VIEWS.onbPrivacy(); },
+closeAccount(){
+  const coming=S.bookings.some(b=>b.ts>Date.now());
+  return { header:backBtn("settings",null,"Radera mitt konto"), body:`
+    ${coming?`<div class="warnbox"><b>Du har en bokad tid.</b> Den avbokas inte när du raderar kontot. Avboka på Bokadirekt om du inte ska komma.</div>`:""}
+    <div class="card"><h3>Raderas direkt</h3><ul class="list">
+      <li>Din inloggning, även i andra telefoner</li><li>Symtomdagboken och ditt samtycke till den</li><li>Svar som du inte har skickat in</li></ul></div>
+    <div class="card"><h3>Raderas inom en månad</h3><ul class="list">
+      <li>Bilder och videoklipp</li><li>Telefonnummer och e-post</li></ul>
+      <p class="small muted">Kliniken sparar först det som hör till din vård i din journal.</p></div>
+    <div class="card"><h3>Sparas så länge lagen kräver</h3><ul class="list">
+      <li>Ditt namn och personnummer</li><li>Hälsodeklarationer som du har skickat in</li><li>Dina besök och meddelanden till läkaren</li><li>Listan över vem som har öppnat dina uppgifter</li></ul>
+      <p class="small muted">Vården måste spara uppgifter om dig enligt lag. Kliniken svarar på frågor om dem.</p></div>
+    <label class="f" for="cmail">Vill du ha besked när allt är klart? <span class="muted" style="font-weight:400">(valfritt)</span></label>
+    <input class="f" id="cmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="254" placeholder="Din e-postadress">
+    <p class="small muted">Vi använder adressen bara till beskedet och raderar den sedan. Mejlet säger inget om din hälsa.</p>
+    <label class="chk"><input type="checkbox" id="cchk" onchange="$('#cdel').disabled=!this.checked"><span>Jag förstår att det inte går att ångra.</span></label>
+    <button class="btn" id="cdel" disabled style="background:var(--warn)" onclick="closeAccount()">Radera mitt konto</button>`};
+},
+};
+
+const URGENT = `<div class="warnbox"><b>Sök vård direkt.</b> Du har angett symtom som behöver bedömas snabbt, t.ex. för att utesluta en blodpropp eller infektion. Ring 1177 för rådgivning, eller 112 vid andfåddhet eller bröstsmärta.</div>`;
+const POLICY = `
+  <h4>Vem ansvarar för dina uppgifter?</h4><p>Estetikum är personuppgiftsansvarig. Leverantörer som hjälper oss (t.ex. journalsystem, molnlagring och BankID) är personuppgiftsbiträden och har skrivit avtal med oss.</p>
+  <h4>Vilka uppgifter samlar vi in?</h4><ul><li>Namn och personnummer (från BankID) och kontaktuppgifter</li><li>Dina svar i hälsodeklarationen, t.ex. symtom, sjukdomar, läkemedel och levnadsvanor</li><li>Bilder och videoklipp som du laddar upp</li><li>Dagboksloggar och mått (om du samtycker)</li><li>Besök som du lägger in och meddelanden till läkaren</li></ul>
+  <h4>Varför?</h4><p>För att förbereda och genomföra din vård och föra journal. Den rättsliga grunden är hälso- och sjukvård (GDPR art. 9.2 h och patientdatalagen). Symtomdagboken är frivillig och bygger på ditt samtycke, som du kan återkalla när som helst.</p>
+  <h4>Var och hur länge sparas de?</h4><p>Krypterat på servrar inom EU/EES. Uppgifter som förs in i journalen sparas enligt patientdatalagen (minst 10 år). Bilder och video raderas från appens server ${RETENTION_DAYS} dagar efter att behandlingen är avslutad, när en kopia finns i journalen. Dagboken sparas tills du raderar den. När du återkallar samtycket slutar vårdpersonalen att se den, och du väljer om loggarna också ska raderas.</p>
+  <h4>Vem kan se dem?</h4><p>Bara behörig vårdpersonal på Estetikum som deltar i din vård. All åtkomst loggas och kontrolleras regelbundet. Öppnar du sidan ”Senaste forskningen” hämtas artiklarna direkt från databasen PubMed i USA. Den ser då telefonens IP-adress, men får inget veta om vem du är eller vad du har svarat.</p>
+  <h4>Dina rättigheter</h4><p>Du kan begära utdrag, rättelse och radering (i den mån lagen tillåter), och återkalla samtycken eller radera ditt konto under Inställningar. Du kan också klaga till Integritetsskyddsmyndigheten (IMY).</p>
+  <p class="small muted">Utkast – ska granskas av klinikens dataskyddsansvarige.</p>`;
+
+/* ============================================================
+   Start och samtycke
+   ============================================================ */
+function onbChk(){ $("#obtn").disabled=!$("#c1").checked; }
+async function pickUser(id){
+  $("#users").innerHTML=`<div class="spin"></div>`;
+  try{ await signIn(id); }catch(e){
+    if(e.status===403 && e.data.code==="under_18") return go("onbTooYoung");
+    alert(errorText(e)); render();
+  }
+}
+async function finishOnb(){
+  const yes=$("#c2")?.checked, user=S.user;
+  if(yes && !await giveDiaryConsent()) return;
+  if(S.user!==user || !token) return;
+  S.onb={done:true, privacyDate:Date.now()};
+  store.set("onb",S.onb); go("home","home");
+}
+async function exportData(){
+  const media=MEDIA_STEPS.filter(s=>S.media[s.id]).map(s=>({bild:s.t, sparad:S.media[s.id].created, storlek:S.media[s.id].size}));
+  if(S.health) useForm(S.health.questions);
+  const data={exporterad:new Date().toISOString(), användare:{namn:userName()}, samtycken:{dagbok:!!S.consent, lämnat:S.consent},
+    hälsodeklaration:S.health&&{inskickad:new Date(S.health.date).toISOString(), svar:Object.fromEntries(HEALTH_Q.filter(q=>hVisible(q,S.health.answers)).map(q=>[q.text,hAnswerText(q,S.health.answers)])), varningstecken:S.health.flags||[]},
+    dagbok:S.diary, bokningar:S.bookings, bilderOchVideo:media};
+  shareFile("shareText",{name:"mina-uppgifter-estetikum.json", text:JSON.stringify(data,null,2)});
+}
+// iPhones delningsruta (ios/App/App/DocumentsPlugin.swift)
+async function shareFile(method,opts){
+  try{ await Capacitor.Plugins.Documents[method](opts); }
+  catch(e){ alert("Filen kunde inte skapas. Försök igen."); }
+}
+// Tangentbordet: sidan krymper, menyn göms och fältet man skriver i rullas fram
+const showField=()=>{ const el=document.activeElement; if(el?.matches("input,textarea")) el.scrollIntoView({block:"center"}); };
+addEventListener("keyboardWillShow",e=>{
+  document.body.style.setProperty("--kb",(e.keyboardHeight||0)+"px");
+  document.body.classList.add("kb"); requestAnimationFrame(showField);
+});
+addEventListener("keyboardWillHide",()=>document.body.classList.remove("kb"));
+document.addEventListener("focusin",()=>{ if(document.body.classList.contains("kb")) requestAnimationFrame(showField); });
+window.Capacitor?.Plugins?.Keyboard?.setAccessoryBarVisible({isVisible:true});
+async function deleteAll(){
+  if(!await demo.ask("Vill du radera dina uppgifter i telefonen? Påminnelser och inställningar i den här telefonen tas bort. Det går inte att ångra.\n\nHälsodeklarationen, dagboken, bilderna och besöken finns kvar hos kliniken. Kommande besök kan du ta bort under Besök. Bilderna kan du radera under Bilder och video, och dagboken genom att återkalla samtycket.")) return;
+  if(lock.device){ await disableLock(); if(lock.device) return; }
+  store.clear(); loadLocal(); await syncReminders(); go("home","home"); logout();
+}
+
+/* ============================================================
+   Hälsodeklaration
+   ============================================================ */
+function hState(){
+  if(S.health) return Date.now()-S.health.date > HEALTH_VALID_DAYS*864e5 ? "old" : "ok";
+  return S.draft ? "draft" : "none";
+}
+function hStatusText(){
+  const st=hState();
+  if(st==="ok") return "Inskickad "+new Date(S.health.date).toLocaleDateString("sv-SE")+(S.draft?" · uppdatering påbörjad":"");
+  if(st==="old") return "Äldre än "+Math.round(HEALTH_VALID_DAYS/30)+" månader – behöver uppdateras";
+  if(st==="draft"){ useForm(S.draft.questions); const vis=HEALTH_Q.filter(q=>hVisible(q,S.h)&&!q.opt), done=vis.filter(q=>answered(q,S.h[q.id])).length; return `Påbörjad · ${done} av ${vis.length} frågor besvarade`; }
+  return "Besvär, sjukdomar, läkemedel · cirka 15 minuter";
+}
+function openHealth(){
+  if(S.health && !S.draft) return go("healthDone","form");
+  go("healthIntro","form");
+}
+function hFirstOpen(){ const m=hMissing(S.h)[0]; return m? HEALTH.findIndex(s=>s.sec===m.sec) : HEALTH.length-1; }
+async function hStart(btn=$("#hstart")){
+  const resume=!!S.draft;
+  if(!resume){
+    btn.disabled=true;
+    try{ await openDraft(); }catch(e){ btn.disabled=false; if(token) alert(errorText(e)); return; }
+  }
+  useForm(S.draft.questions); S.hs=resume?hFirstOpen():0; go("health","form");
+}
+function toggleFlag(i){ const f=S.flags||[]; S.flags=f.includes(i)?f.filter(x=>x!==i):[...f,i]; hSave(); render(); }
+// Först när patienten går vidare från varningstecknen räknas de som besvarade.
+function hReview(){ if(S.flags===null){ S.flags=[]; hSave(); } S.hTried=true; go("healthSign","form"); }
+function hSet(id,i){ S.h[id]=i; hSave(); render(); }
+function hToggle(id,i){
+  const q=HEALTH_Q.find(x=>x.id===id), last=q.opts.length-1; let a=[...(S.h[id]||[])];
+  if(a.includes(i)) a=a.filter(x=>x!==i); else a = (q.none&&i===last)?[i]:[...a.filter(x=>!(q.none&&x===last)),i];
+  S.h[id]=a.sort((x,y)=>x-y); hSave(); render();
+}
+function hNum(id,k,v){ S.h[id]={...(S.h[id]||{}), [k]: v.trim()===""||!Number.isFinite(+v.replace(",","."))?null:+v.replace(",",".")}; hSave(); }
+function hTxt(id,v){ S.h[id]=v; hSave(); }
+function hQ(q){
+  const a=S.h[q.id], miss=S.hTried && !q.opt && !answered(q,a);
+  let body="";
+  if(q.type==="single") body=`<div class="chips" role="radiogroup">${q.opts.map((o,i)=>`<button role="radio" aria-checked="${a===i}" class="${a===i?"sel":""}" onclick="hSet('${q.id}',${i})">${esc(o)}</button>`).join("")}</div>`;
+  if(q.type==="multi") body=`<div class="chips multi">${q.opts.map((o,i)=>`<button aria-pressed="${(a||[]).includes(i)}" class="${(a||[]).includes(i)?"sel":""}" onclick="hToggle('${q.id}',${i})">${esc(o)}</button>`).join("")}</div>`;
+  if(q.type==="scale") body=`<div class="chips scale" role="radiogroup">${[...Array(10)].map((_,i)=>`<button role="radio" aria-checked="${a===i+1}" class="${a===i+1?"sel":""}" onclick="hSet('${q.id}',${i+1})">${i+1}</button>`).join("")}</div><div class="ends2"><span>1 · ${esc(q.lo)}</span><span>10 · ${esc(q.hi)}</span></div>`;
+  if(q.type==="numbers"){ const v=a||{}; body=`<div class="grid2" style="margin-top:10px">${q.fields.map(([k,l,u])=>`<div><label class="f" for="h_${q.id}_${k}">${esc(l)}${u?` (${esc(u)})`:""}</label><input class="f" id="h_${q.id}_${k}" inputmode="decimal" value="${v[k]??""}" oninput="hNum('${q.id}','${k}',this.value)"></div>`).join("")}</div>`; }
+  if(q.type==="text") body=`<textarea class="f" rows="3" maxlength="4000" style="margin-top:10px" aria-label="${esc(q.text)}" oninput="hTxt('${q.id}',this.value)">${esc(a||"")}</textarea>`;
+  const det = hDetailOn(q,S.h) ? `<div class="det"><label for="d_${q.id}">${esc(q.detail.label)}</label><textarea class="f" id="d_${q.id}" rows="2" maxlength="4000" oninput="hTxt('${q.id}_d',this.value)">${esc(S.h[q.id+"_d"]||"")}</textarea></div>` : "";
+  return `<div class="hq ${miss?"miss":""}" id="hq_${q.id}"><div class="ht">${esc(q.text)}${q.opt?` <span class="opt-lbl">(valfritt)</span>`:""}</div>${q.help?`<p class="hh">${esc(q.help)}</p>`:""}${body}${det}${miss?`<p class="small" style="color:var(--accent);margin:8px 0 0">Svar saknas</p>`:""}</div>`;
+}
+function hNext(){
+  if(S.hs<HEALTH.length-1){ S.hs++; go("health","form"); }
+  else go("healthFlags","form");
+}
+function hJump(id){
+  const q=HEALTH_Q.find(x=>x.id===id); S.hs=HEALTH.findIndex(s=>s.sec===q.sec); S.hTried=true; go("health","form");
+  setTimeout(()=>document.getElementById("hq_"+id)?.scrollIntoView({block:"center"}),30);
+}
+function hSign(){ go("healthSigning","form"); submitDeclaration(); }
+function hSummary(a, open=false){
+  return HEALTH.map(s=>{ const qs=s.q.filter(q=>hVisible(q,a));
+    return `<details class="acc" ${open&&qs.some(q=>!q.opt&&!answered(q,a[q.id]))?"open":""}><summary>${esc(s.title)}</summary><div class="body">${qs.map(q=>`<div class="sumrow"><div class="sumq">${esc(q.text)}</div><div class="suma">${esc(hAnswerText(q,a))}</div></div>`).join("")}</div></details>`; }).join("");
+}
+
+/* ============================================================
+   Kamera – guidad foto- och videoupptagning
+   ============================================================ */
+let cam=null;  // {step, stream, facing, timer, rec, chunks, blob, dur}
+function openCapture(id){
+  const step=MEDIA_STEPS.find(s=>s.id===id), idx=MEDIA_STEPS.indexOf(step);
+  cam={step, facing:"environment", self:false};
+  const el=document.createElement("div"); el.className="cam"; el.id="cam";
+  el.innerHTML=`
+    <div class="view" id="cview">
+      <video id="cvid" autoplay playsinline muted></video>
+      ${silSVG(step.sil,{mirror:step.mirror,cls:"sil"})}
+      <div class="ctop"><button onclick="closeCapture()">‹ Avbryt</button><b>${step.t}</b><span style="font-size:12px;opacity:.7">${idx+1}/${MEDIA_STEPS.length}</span></div>
+    </div>
+    <div class="sheet" id="csheet">
+      <p>${step.i}${step.kind==="photo"?" Placera dig inom mallen.":""}</p>
+      <div class="ctl">
+        <button class="side" onclick="flipCam()">↺ Vänd</button>
+        <button class="shutter ${step.kind==="video"?"vid":""}" id="shut" onclick="shutter()" aria-label="${step.kind==="video"?"Spela in":"Ta foto"}"><i></i></button>
+        <button class="side" id="tmr" onclick="this.classList.toggle('on')">⏱ 10 s</button>
+      </div>
+    </div>`;
+  $("#app").appendChild(el);
+  startStream();
+}
+async function startStream(){
+  stopStream();
+  try{
+    cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cam.facing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$("#cvid"); v.srcObject=cam.stream; v.classList.toggle("mirror",cam.facing==="user");
+  }catch(e){ showFallback(); }
+}
+function stopStream(){ cam?.stream?.getTracks().forEach(t=>t.stop()); if(cam) cam.stream=null; }
+function flipCam(){ cam.facing = cam.facing==="user"?"environment":"user"; startStream(); }
+function showFallback(){
+  const s=cam.step;
+  $("#cview").insertAdjacentHTML("beforeend",`<div class="fallback">
+    <b>Kameran är inte tillgänglig.</b> Tillåt kameran om telefonen frågar, eller välj ${s.kind==="photo"?"en bild":"ett videoklipp (max 15 s)"} från telefonen.
+    <label class="btn light" style="display:block">Välj ${s.kind==="photo"?"bild":"video"} från telefonen<input type="file" accept="${s.kind==="photo"?"image/*":"video/*"}" hidden onchange="pickFile(this.files[0])"></label></div>`);
+  $("#csheet .ctl").style.display="none";
+}
+async function shutter(){
+  const s=cam.step, btn=$("#shut");
+  if(cam.rec){ cam.rec.stop(); return; }
+  if(!cam.stream) return;
+  if($("#tmr").classList.contains("on")) await countdown(10);
+  if(!cam || !cam.stream) return;
+  if(s.kind==="photo"){
+    const blob=await compressImage($("#cvid"));
+    return review(blob,"image/jpeg");
+  }
+  // video
+  const type=["video/mp4","video/webm;codecs=vp9","video/webm"].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||"";
+  cam.chunks=[]; cam.rec=new MediaRecorder(cam.stream,{mimeType:type,videoBitsPerSecond:2_500_000});
+  cam.rec.ondataavailable=e=>e.data.size&&cam.chunks.push(e.data);
+  const t0=Date.now();
+  cam.rec.onstop=()=>{ clearInterval(cam.timer); $("#rect")?.remove(); btn.classList.remove("rec"); cam.rec=null;
+    review(new Blob(cam.chunks,{type:type.split(";")[0]||"video/webm"}),type.split(";")[0]||"video/webm",(Date.now()-t0)/1000); };
+  cam.rec.start(); btn.classList.add("rec");
+  $("#cview").insertAdjacentHTML("beforeend",`<div class="badge2" id="rect">● 0 / ${MAX_VIDEO_SEC} s</div>`);
+  cam.timer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); $("#rect").textContent=`● ${s} / ${MAX_VIDEO_SEC} s`; if(s>=MAX_VIDEO_SEC) cam.rec?.stop(); },250);
+}
+function countdown(n){
+  return new Promise(res=>{ const el=document.createElement("div"); el.className="count"; $("#cview").appendChild(el);
+    const tick=()=>{ if(!cam){ return res(); } if(n===0){ el.remove(); return res(); } el.textContent=n--; setTimeout(tick,1000); }; tick(); });
+}
+async function pickFile(f){
+  if(!f) return;
+  const mine=cam;   // rutan kan stängas medan filen läses
+  if(cam.step.kind==="photo"){
+    const img=new Image(); img.src=URL.createObjectURL(f);
+    try{ await img.decode(); }catch(e){ URL.revokeObjectURL(img.src); return cam===mine ? alert("Bilden gick inte att öppna. Välj en annan.") : undefined; }
+    const blob=await compressImage(img); URL.revokeObjectURL(img.src); return cam===mine ? review(blob,"image/jpeg") : undefined;
+  }
+  const v=document.createElement("video"); v.preload="metadata"; v.src=URL.createObjectURL(f);
+  await new Promise(r=>v.onloadedmetadata=v.onerror=r);
+  const dur=v.duration; URL.revokeObjectURL(v.src);
+  if(cam!==mine) return;
+  if(v.error) return alert("Klippet gick inte att öppna. Välj ett annat.");
+  if(dur>MAX_VIDEO_SEC+0.5){ alert(`Klippet är ${Math.round(dur)} sekunder. Max ${MAX_VIDEO_SEC} sekunder – korta klippet och försök igen.`); return; }
+  review(f,f.type||"video/mp4",dur);
+}
+function review(blob,type,dur){
+  stopStream();
+  cam.blob=blob; cam.type=type; cam.dur=dur;
+  const url=URL.createObjectURL(blob); cam.url=url;
+  const v=$("#cview");
+  v.innerHTML = (cam.step.kind==="photo"?`<img src="${url}" alt="">`:`<video src="${url}" autoplay loop playsinline controls style="object-fit:contain;background:#000"></video>`)+
+    `<div class="ctop"><button onclick="closeCapture()">‹ Avbryt</button><b>${cam.step.t}</b></div>`;
+  $("#csheet").innerHTML=`<p id="cstat">Syns hela området tydligt och ${cam.step.kind==="photo"?"står du inom mallen":"är klippet skarpt"}? ${fmtSize(blob.size)}${dur?" · "+Math.round(dur)+" s":""}</p>
+    <div class="review"><button class="btn ghost" style="color:#fff;border-color:#fff" onclick="retake()">Ta om</button><button class="btn" onclick="saveCapture()">Använd</button></div>`;
+}
+function retake(){ const id=cam.step.id; closeCapture(); openCapture(id); }
+function closeCapture(){
+  if(cam?.rec){ cam.rec.onstop=null; cam.rec.stop(); }
+  clearInterval(cam?.timer); stopStream(); if(cam?.url) URL.revokeObjectURL(cam.url);
+  cam=null; $("#cam")?.remove();
+}
+
+/* ============================================================
+   PubMed – live
+   ============================================================ */
+const PUB_Q = {
+  all:"(lipedema[tiab] OR lipoedema[tiab] OR lipedema[mh])",
+  review:"(lipedema[tiab] OR lipoedema[tiab] OR lipedema[mh]) AND review[pt]",
+  surgery:"(lipedema[tiab] OR lipoedema[tiab]) AND (liposuction OR lipectomy OR surgery OR surgical)",
+  conservative:"(lipedema[tiab] OR lipoedema[tiab]) AND (compression OR lymphatic drainage OR diet OR exercise OR conservative)",
+  diagnosis:"(lipedema[tiab] OR lipoedema[tiab]) AND (diagnosis OR diagnostic OR ultrasound OR imaging OR criteria)",
+};
+async function loadPubmed(){
+  const key="pub_"+S.pubFilter, el=$("#pub");
+  let cached; try{ cached=JSON.parse(sessionStorage.getItem(key)) }catch{}
+  if(cached && Date.now()-cached.t<3600e3) return showPub(cached);
+  try{
+    const base="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
+    const s=await fetch(`${base}esearch.fcgi?db=pubmed&retmode=json&retmax=15&sort=pub_date&term=${encodeURIComponent(PUB_Q[S.pubFilter])}`).then(r=>r.json());
+    const ids=s.esearchresult.idlist;
+    if(!ids.length){ el.innerHTML=`<p class="empty">Inga artiklar hittades.</p>`; return; }
+    const d=await fetch(`${base}esummary.fcgi?db=pubmed&retmode=json&id=${ids.join(",")}`).then(r=>r.json());
+    const items=ids.map(id=>d.result[id]).filter(Boolean).map(x=>({
+      id:x.uid, title:x.title.replace(/<[^>]+>/g,""), journal:x.source, date:x.pubdate,
+      author:(x.authors&&x.authors[0]?x.authors[0].name+(x.authors.length>1?" m.fl.":""):""),
+      review:(x.pubtype||[]).some(p=>/review/i.test(p)),
+    }));
+    const data={t:Date.now(), total:s.esearchresult.count, items};
+    sessionStorage.setItem(key, JSON.stringify(data));
+    if(S.view==="research") showPub(data);
+  }catch(e){
+    if(el) el.innerHTML=`<div class="warnbox">Kunde inte hämta artiklar just nu. Kontrollera internetanslutningen och försök igen.</div><button class="btn ghost" onclick="loadPubmed()">Försök igen</button>`;
+  }
+}
+function showPub(data){
+  const el=$("#pub"); if(!el) return;
+  el.innerHTML = `<p class="small muted">${Number(data.total).toLocaleString("sv-SE")} artiklar totalt · uppdaterat ${new Date(data.t).toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"})}</p>`+
+   data.items.map(a=>`<a class="art" href="https://pubmed.ncbi.nlm.nih.gov/${esc(a.id)}/" target="_blank" rel="noopener">
+     <b>${esc(a.title)}</b>${a.review?`<span class="tag">Översikt</span>`:""}<span>${esc(a.author)} · <i>${esc(a.journal)}</i> · ${esc(a.date)}</span></a>`).join("");
+}
+
+/* ============================================================
+   Symtomdagbok
+   ============================================================ */
+const sortedDiary = () => [...S.diary].sort((a,b)=>a.date.localeCompare(b.date));
+function openEntry(date){
+  if(!S.consent) return go("diary","diary");
+  date = date || todayStr();
+  const ex=S.diary.find(e=>e.date===date), last=sortedDiary().slice(-1)[0];
+  const blank=Object.fromEntries(MEASURES.map(([k])=>[k,null]));
+  S.entry = ex ? {...blank,...ex,tender:ex.tender??ex.pain} : {date, ...blank, pain:last?.pain??3, tender:last?.tender??3, heavy:last?.heavy??3, swell:last?.swell??3, bruise:0, comp:last?.comp??false, mld:false, move:null, note:""};
+  go("diaryEntry","diary");
+}
+function makeReport(){
+  const all=sortedDiary(), list=inRange(all,S.range), st=stats(list), m=measureChange(list), f=S.health;
+  if(f) useForm(f.questions);
+  const from=list[0]?new Date(list[0].date+"T12:00").toLocaleDateString("sv-SE"):"–";
+  const fmt=d=>new Date(d+"T12:00").toLocaleDateString("sv-SE",{day:"numeric",month:"short"}).replace(" ","\u00a0");
+  const yn=["Inga","Några","Många"], measRows=[...list].reverse().filter(e=>MEASURES.some(([k])=>e[k]!=null));
+  $("#report").innerHTML = `
+    <h1>Symtomrapport – lipödem</h1>
+    <div>Patient: <b>${esc(userName())}</b> · Period: ${from} – ${new Date().toLocaleDateString("sv-SE")} · ${st.n} loggade dagar · Skapad ${new Date().toLocaleString("sv-SE",{dateStyle:"short",timeStyle:"short"})}</div>
+    <h2>Sammanfattning (skala 1–10)</h2>
+    <div class="kv">
+      ${SYMPTOMS.map(([k,l])=>`<div><small>${l}, snitt</small><b>${st[k]}</b></div>`).join("")}
+      <div><small>Dagar med kompression</small><b>${st.compPct}%</b></div>
+      <div><small>Lymfdränage</small><b>${st.mldDays} ggr</b></div>
+      <div><small>Dagar med nya blåmärken</small><b>${st.bruiseDays}</b></div>
+      <div><small>Rörelse, snitt/dag</small><b>${st.move} min</b></div>
+    </div>
+    <h2>Symtom över tid</h2>
+    ${chartSVG(list,S.range,700,220)}
+    <div style="font-size:9pt;color:#555">${SYMPTOMS.map(([,l,c])=>`<span style="color:${c}">■</span> ${l}`).join(" · ")} · streck nederst = dag med kompression</div>
+    ${m.length?`<h2>Kroppsmått (cm, vikt i kg)</h2><table><tr><th>Datum</th>${MEASURES.map(([,l])=>`<th>${l}</th>`).join("")}</tr>
+      ${measRows.map(e=>`<tr><td>${fmt(e.date)}</td>${MEASURES.map(([k])=>`<td>${e[k]!=null?r1(e[k]):"–"}</td>`).join("")}</tr>`).join("")}
+      <tr><td><b>Förändring</b></td>${MEASURES.map(([k])=>{const x=m.find(y=>y.key===k);return `<td><b>${x?sgn(x.diff):"–"}</b></td>`}).join("")}</tr></table>`:""}
+${f?`<h2>Besvär och tidigare behandling (hälsodeklaration ${new Date(f.date).toLocaleDateString("sv-SE")})</h2><table>${HEALTH_Q.filter(q=>["lip","shape","treat"].includes(q.sec)&&hVisible(q,f.answers)).map(q=>`<tr><td style="width:55%">${esc(q.text)}</td><td>${esc(hAnswerText(q,f.answers))}</td></tr>`).join("")}</table>`:""}
+    <h2>Dagliga loggar</h2>
+    <table><tr><th>Datum</th><th>Smärta</th><th>Ömhet</th><th>Tyngd</th><th>Svullnad</th><th>Blåmärken</th><th>Kompr.</th><th>MLD</th><th>Rörelse</th><th>Anteckning</th></tr>
+    ${[...list].reverse().map(e=>`<tr><td>${fmt(e.date)}</td><td>${e.pain}</td><td>${e.tender??"–"}</td><td>${e.heavy}</td><td>${e.swell}</td><td>${yn[e.bruise]||"–"}</td><td>${e.comp?"Ja":"Nej"}</td><td>${e.mld?"Ja":"–"}</td><td>${e.move?e.move+" min":"–"}</td><td>${esc(e.note||"")}</td></tr>`).join("")}
+    </table>
+    <div class="foot">Rapporten bygger på patientens egna registreringar i appen LipedeME från Estetikum och är inte en medicinsk bedömning.</div>`;
+  shareFile("sharePdf",{name:"symtomrapport-lipedeme.pdf"});
+}
+
+/* ============================================================
+   Bokning
+   ============================================================ */
+// Bokningen sker på klinikens sida på Bokadirekt. Patienten lägger själv in tiden i appen.
+const BOOKING={ url:"https://www.bokadirekt.se/places/estetikum-56653", service:"Konsultation inför fettsugning mot lipödem", address:"Gudmundvägen 7, Djursholm" };
+const isVideo=b=>b.mode==="video";
+const bookingTs=b=>b.date&&b.time?+new Date(b.date+"T"+b.time):NaN;
+function fmtDate(b){ const d=new Date(b.ts); return d.toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"})+" kl. "+d.toLocaleTimeString("sv-SE",{hour:"2-digit",minute:"2-digit"}); }
+function chk(){ const b=S.booking, btn=$("#cbtn"); if(btn) btn.disabled = !(bookingTs(b)>Date.now()); }
+let bookingBusy=false;   // ett anrop i taget
+async function confirmBooking(){
+  const user=S.user, b=S.booking, ts=bookingTs(b); if(!(ts>Date.now()) || bookingBusy) return;
+  bookingBusy=true; $("#main").inert=true;
+  try{ await saveVisit(b,ts); }
+  catch(e){
+    if(token && S.user===user) alert(e.status===400 ? (e.data.limit ? e.data.limit[0] : "Tiden är inte sparad. Kontrollera datum, tid och meddelande.")
+      : errorText(e)+" Det är inte bekräftat att tiden är sparad.");
+    return;
+  }finally{ bookingBusy=false; $("#main").inert=false; }
+  if(!token || S.user!==user) return;
+  S.booking=newBooking(); S.bookedId=b.id;
+  if(b.remind && visitReminderLeft({ts})) await askPermission();
+  if(S.user!==user) return;
+  const ok=await syncReminders();
+  if(S.user!==user || !token) return;
+  go("booked","visits");
+  if(!ok) alert("Tiden är sparad, men påminnelsen kunde inte läggas in. Prova att slå av och på den under Besök.");
+}
+async function cancelBooking(id){
+  if(bookingBusy || !await demo.ask("Vill du ta bort tiden ur appen? Kliniken ser då inte längre tiden eller ditt meddelande.\n\nDin bokning på Bokadirekt finns kvar. Avboka den där om du inte kan komma.")) return;
+  const user=S.user;
+  bookingBusy=true; $("#main").inert=true;
+  try{ await removeVisit(id); }
+  catch(e){
+    if(token && S.user===user) alert(e.status===409 ? "Besöket har redan varit och kan inte tas bort." : errorText(e)+" Det är inte bekräftat att tiden är borttagen.");
+    return;
+  }finally{ bookingBusy=false; $("#main").inert=false; }
+  if(!token || S.user!==user) return;
+  if(S.view==="visits") render();
+  syncReminders();
+}
+
+readLock().catch(()=>{}).finally(render);
+</script>
+</body>
+</html>
